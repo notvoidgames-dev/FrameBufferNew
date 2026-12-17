@@ -1,0 +1,30 @@
+
+name: Build FrameBuffer
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Build Geode mod
+        uses: geode-sdk/build-geode-mod@main
+        id: build
+        with:
+          target: Win64
+          sdk: latest
+
+      - name: Upload Windows mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: FrameBuffer-Windows
+          path: ${{ steps.build.outputs.build-output }}/*.geode
+          if-no-files-found: error
