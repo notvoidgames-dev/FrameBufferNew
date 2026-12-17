@@ -1,0 +1,100 @@
+FRAMEBUFFER - WINDOWS BUILD AND INSTALL
+=======================================
+
+REQUIREMENTS
+------------
+1. Geometry Dash for Windows, version 2.2091.
+2. Geode installed for that Geometry Dash installation.
+3. Geode CLI.
+4. Geode SDK 6.1.0 and its prebuilt binaries.
+5. Visual Studio 2022 with the Desktop development with C++ workload,
+   CMake, and a Windows SDK.
+
+STEP 1 - INSTALL / UPDATE THE GEODE SDK
+---------------------------------------
+Open Command Prompt or PowerShell and run:
+
+    geode sdk install
+    geode sdk install-binaries
+    geode sdk update stable
+
+If you specifically need the 6.1.0 stable SDK matching this project's
+metadata, use the stable release selected by the CLI and check the version
+reported by:
+
+    geode sdk version
+
+If your CLI does not recognize that command, use:
+
+    geode --version
+
+The SDK install command should configure GEODE_SDK. Close and reopen the
+terminal after installation, then check it:
+
+Command Prompt:
+    echo %GEODE_SDK%
+
+PowerShell:
+    echo $env:GEODE_SDK
+
+The result must be a real SDK folder, not an empty line.
+
+STEP 2 - BUILD THE MOD
+---------------------
+1. Extract the FrameBuffer folder somewhere easy to find.
+2. Open a terminal inside the extracted FrameBuffer folder.
+3. Run:
+
+    geode build
+
+The Geode CLI will configure and compile the project. If you have a Geode
+CLI profile for your Geometry Dash installation, it may install the mod
+automatically as part of the build.
+
+STEP 3 - FIND THE PACKAGE
+-------------------------
+After a successful build, look inside the generated build folder for:
+
+    local.framebuffer.geode
+
+If the CLI did not install it automatically, open Geometry Dash's Geode
+menu and use Geode's install-from-file option to select that .geode file.
+Do not copy the source ZIP into the mods folder: Geode needs the compiled
+.geode package.
+
+STEP 4 - CHECK GEODE
+--------------------
+1. Start Geometry Dash.
+2. Open Geode.
+3. Open the installed mods list and search for FrameBuffer.
+4. It should display the FrameBuffer icon, name, version, and View button.
+5. Open View to inspect its description and keybind settings.
+
+If FrameBuffer does not appear:
+- Confirm that the .geode file was built successfully.
+- Confirm it was installed into the mods folder used by this exact GD install.
+- Confirm the installed Geode version supports GD 2.2091.
+- Check Geode's loader log for a mod metadata or dependency error.
+
+KEYS
+----
+Default keys while in gameplay:
+    SHIFT = increase frame window by 1
+    CTRL  = decrease frame window by 1
+
+The values can be changed in FrameBuffer's Geode View/settings page.
+The frame window is saved and is limited to 0..60.
+
+CONSOLE
+-------
+On Windows, FrameBuffer requests a separate console when the mod loads.
+It prints the selected frame count and explicitly reports that the actual
+input engine is not implemented yet. The console is diagnostic only; it
+cannot confirm a click replay until that engine exists.
+
+BUILD STATUS
+------------
+This source project has not been compiled in this environment because the
+Geode SDK, Geode CLI, and Windows C++ toolchain are not installed here.
+You must build it on your Windows setup using the steps above before it can
+be installed in Geode.

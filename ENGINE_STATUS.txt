@@ -1,0 +1,31 @@
+FRAMEBUFFER - INPUT ENGINE STATUS
+=================================
+
+Implemented in this project:
+- Geode mod metadata for Windows / Geometry Dash 2.2091.
+- Shift and Ctrl Geode keybind settings.
+- Frame counter with 0..60 bounds.
+- Persistent saved counter.
+- Windows diagnostic console and Geode log messages.
+- Mod list logo and View-page description.
+
+Not implemented:
+- Capturing click press/release edges for buffering.
+- Predicting the player's future state for the next N frames.
+- Detecting whether immediate input is lethal but a later input is safe.
+- Replaying a queued input at the correct safe game update.
+- Handling orbs, pads, portals, gravity, dual, checkpoints, death/restart,
+  pause/resume, and different game modes in the predictor.
+- Automated and in-game timing tests at different FPS values.
+
+Why a simple delay is not enough:
+A delay-only implementation merely moves the click later. It does not know
+whether the player will be alive at that later update. A collision-aware
+buffer needs a prediction model that mirrors the relevant 2.2091 game physics
+without mutating the live player during prediction. It also needs to preserve
+press and release edges and avoid replaying an input more than once.
+
+Console truthfulness:
+Until those systems are implemented and verified, the console prints
+"input engine: NOT IMPLEMENTED". It must not report QUEUED or REPLAYED for
+an input that was not actually queued or replayed.

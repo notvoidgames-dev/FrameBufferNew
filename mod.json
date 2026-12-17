@@ -1,0 +1,29 @@
+{
+  "geode": "6.1.0",
+  "gd": {
+    "win": "2.2091"
+  },
+  "id": "local.framebuffer",
+  "name": "FrameBuffer",
+  "version": "1.0.0",
+  "developer": "FrameBuffer",
+  "description": "Frame-window controls and diagnostics for Geometry Dash 2.2091.",
+  "tags": ["gameplay", "utility"],
+  "settings": {
+    "increase-buffer": {
+      "name": "Increase frame window",
+      "description": "Increase the selected frame window by one frame.",
+      "type": "keybind",
+      "default": "Shift",
+      "category": "gameplay"
+    },
+    "decrease-buffer": {
+      "name": "Decrease frame window",
+      "description": "Decrease the selected frame window by one frame (minimum 0).",
+      "type": "keybind",
+      "default": "Ctrl",
+      "category": "gameplay"
+    }
+  },
+  "dependencies": {}
+}
