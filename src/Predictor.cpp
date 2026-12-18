@@ -37,7 +37,7 @@ namespace pib {
     }
 
     bool isHoldMode(Gamemode mode) {
-        return mode == Gamemode::Wave;
+        return mode == Gamemode::Wave || mode == Gamemode::Robot;
     }
 
     bool isBuffered(Gamemode mode) {
