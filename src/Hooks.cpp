@@ -6,6 +6,7 @@
 
 #include <Geode/Geode.hpp>
 #include <Geode/cocos/label_nodes/CCLabelBMFont.h>
+#include <Geode/cocos/layers_scenes_transitions_nodes/CCLayer.h>
 #include <Geode/loader/SettingV3.hpp>
 #include <Geode/loader/Loader.hpp>
 #include <Geode/loader/Mod.hpp>
@@ -126,6 +127,8 @@ class $modify(PIBPlayLayer, PlayLayer) {
         Ref<CCLayer> simContainer;
         Ref<PlayerObject> simPlayer;
         Ref<cocos2d::CCLabelBMFont> status;
+        Ref<cocos2d::CCLayerColor> statusBackground;
+        Ref<cocos2d::CCLayerColor> statusAccent;
         PlayLayer* owner = nullptr;
 
         // Runs while GD destroys the level.
@@ -159,11 +162,31 @@ class $modify(PIBPlayLayer, PlayLayer) {
         m_fields->simContainer = container;
         m_fields->simPlayer = sim;
 
+        auto winSize = CCDirector::get()->getWinSize();
+
+        // A compact dark badge keeps the live status readable over bright levels.
+        auto background = cocos2d::CCLayerColor::create(
+            { 7, 12, 20, 190 }, 100.f, 26.f
+        );
+        background->setAnchorPoint({ 0.f, 1.f });
+        background->setPosition({ 8.f, winSize.height - 12.f });
+        background->setZOrder(998);
+        this->addChild(background);
+        m_fields->statusBackground = background;
+
+        auto accent = cocos2d::CCLayerColor::create(
+            { 70, 205, 255, 230 }, 2.5f, 18.f
+        );
+        accent->setAnchorPoint({ 0.f, 1.f });
+        accent->setPosition({ 5.f, -4.f });
+        background->addChild(accent);
+        m_fields->statusAccent = accent;
+
         auto label = cocos2d::CCLabelBMFont::create("", "chatFont.fnt");
         label->setAnchorPoint({ 0.f, 1.f });
-        label->setScale(0.55f);
-        label->setOpacity(220);
-        label->setPosition({ 10.f, CCDirector::get()->getWinSize().height - 18.f });
+        label->setScale(0.60f);
+        label->setOpacity(255);
+        label->setPosition({ 18.f, winSize.height - 18.f });
         label->setZOrder(1000);
         this->addChild(label);
         m_fields->status = label;
@@ -178,12 +201,34 @@ class $modify(PIBPlayLayer, PlayLayer) {
     void refreshStatus() {
         auto label = m_fields->status.data();
         if (!label) return;
-        label->setVisible(settings().showStatus);
-        label->setColor(settings().enabled ? ccColor3B{ 105, 225, 255 } : ccColor3B{ 160, 160, 160 });
-        auto text = fmt::format("FB  {:.2f}f{}", settings().maxDelay / 4.0, settings().enabled ? "" : "  OFF");
-        if (!lastSave.empty()) text += fmt::format("   +{}", lastSave);
+        auto enabled = settings().enabled;
+        auto visible = settings().showStatus;
+        auto background = m_fields->statusBackground.data();
+        auto accent = m_fields->statusAccent.data();
+
+        label->setVisible(visible);
+        label->setColor(enabled ? ccColor3B{ 125, 225, 255 } : ccColor3B{ 175, 180, 190 });
+
+        auto text = fmt::format("FB  {:.2f}f{}", settings().maxDelay / 4.0, enabled ? "" : "  OFF");
+        if (!lastSave.empty()) text += fmt::format("  {}", lastSave);
         if (cbfTimingActive()) text += "  CBF";
         label->setString(text.c_str());
+
+        if (background) {
+            background->setVisible(visible);
+            auto size = label->getContentSize();
+            auto scale = label->getScale();
+            auto width = size.width * scale + 20.f;
+            auto height = size.height * scale + 12.f;
+            background->setContentSize({ width, height });
+            background->setPosition({ label->getPositionX() - 9.f, label->getPositionY() + 6.f });
+        }
+        if (accent) {
+            accent->setColor(enabled ? ccColor3B{ 70, 205, 255 } : ccColor3B{ 145, 150, 160 });
+            if (background) {
+                accent->setContentSize({ 2.5f, background->getContentSize().height - 8.f });
+            }
+        }
     }
 
     void clearSavedToast() {
@@ -195,7 +240,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
         constexpr int kToastActionTag = 0xFB03;
         this->stopActionByTag(kToastActionTag);
         auto action = CCSequence::create(
-            CCDelayTime::create(0.3f),
+            CCDelayTime::create(0.5f),
             CCCallFunc::create(this, callfunc_selector(PIBPlayLayer::clearSavedToast)),
             nullptr
         );
@@ -432,7 +477,7 @@ class $modify(PIBGameLayer, GJBaseGameLayer) {
             if (fireTick > earliest) {
                 auto mode = gamemodeName(gamemodeOf(players.front()));
                 g_saves++;
-                lastSave = fmt::format("saved +{}t {}", fireTick, down ? "press" : "release");
+                lastSave = fmt::format("+{}t {}", fireTick, down ? "press" : "release");
                 if (settings().logSaves) {
                     log::info(
                         "*** SAVED +{} TICK{} ({:.2f} frames @ 60fps) {} in {}! (tick {} -> {}) [Limit: {}] [{} us] ***",
