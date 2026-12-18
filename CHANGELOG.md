@@ -4,7 +4,7 @@
 - Preserve the same delay offset for a release that arrives before its queued
   press has fired, preventing a long hold from collapsing into a short tap.
 - Clear pending input on death, restart/reset and level exit; reset debug prediction state between levels.
-- Keep learned press/hold timing separate for each game mode.
+- Keep learned press/hold timing separate for each game mode. This prevents input rhythm from another mode skewing predictions.
 - Update project documentation to match the implemented engine and CBF behavior.
 
 ## 1.1.2
