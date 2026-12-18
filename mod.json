@@ -1,29 +1,25 @@
 {
   "geode": "6.1.0",
-  "gd": {
-    "win": "2.2091"
-  },
+  "gd": { "win": "2.2091" },
   "id": "local.framebuffer",
   "name": "FrameBuffer",
-  "version": "1.0.0",
-  "developer": "NotVoidGames&ChatGPT",
-  "description": "Frame-window controls and diagnostics for Geometry Dash 2.2091.",
-  "tags": ["gameplay", "utility", "hack"],
+  "version": "1.1.0",
+  "developer": "NotVoidGames & ChatGPT (predictive engine adapted from ZakME)",
+  "description": "Collision-aware input buffering for Geometry Dash 2.2091.",
+  "tags": ["gameplay", "utility"],
   "settings": {
-    "increase-buffer": {
-      "name": "Increase frame window",
-      "description": "Increase the selected frame window by one frame.",
-      "type": "keybind",
-      "default": "Shift",
-      "category": "gameplay"
-    },
-    "decrease-buffer": {
-      "name": "Decrease frame window",
-      "description": "Decrease the selected frame window by one frame (minimum 0).",
-      "type": "keybind",
-      "default": "Ctrl",
-      "category": "gameplay"
-    }
+    "increase-buffer": { "name": "Increase buffer by 1 physics tick", "description": "Adds 1/240 second to the prediction window.", "type": "keybind", "default": "Shift", "category": "gameplay" },
+    "decrease-buffer": { "name": "Decrease buffer by 1 physics tick", "description": "Subtracts 1/240 second from the prediction window.", "type": "keybind", "default": "Ctrl", "category": "gameplay" },
+    "toggle-buffer": { "name": "Toggle input buffer", "description": "Temporarily enables or disables predictive buffering.", "type": "keybind", "default": "F7", "category": "gameplay" },
+    "reset-buffer": { "name": "Reset buffer window", "description": "Resets the window to 40 ticks (10 frames).", "type": "keybind", "default": "F8", "category": "gameplay" },
+    "maximum-buffer-ticks": { "name": "Maximum buffer window (physics ticks)", "description": "Default 40 ticks (10 frames). Increase to up to 80 ticks (20 frames) for a custom range. Shift/Ctrl still adjust by one tick.", "type": "int", "default": 40, "min": 0, "max": 80 },
+    "buffer-enabled": { "name": "Input buffering enabled", "description": "Master on/off switch.", "type": "bool", "default": true },
+    "buffer-releases": { "name": "Buffer releases in Wave", "description": "Also predicts release edges in Wave mode.", "type": "bool", "default": true },
+    "show-status": { "name": "Show live status", "description": "Displays the configured tick/frame window and last saved input.", "type": "bool", "default": true },
+    "log-saves": { "name": "Log delayed inputs", "description": "Logs each input that was actually delayed.", "type": "bool", "default": true },
+    "jump-horizon": { "name": "Click-mode prediction horizon", "description": "Maximum simulation ticks for Cube, Robot, Ball and Spider.", "type": "int", "default": 120, "min": 16, "max": 240 },
+    "hold-horizon": { "name": "Hold-mode prediction horizon", "description": "Maximum simulation ticks for Wave and UFO.", "type": "int", "default": 12, "min": 4, "max": 60 },
+    "self-check": { "name": "Prediction self-check (debug)", "description": "Compares selected predictions with subsequent real movement.", "type": "bool", "default": false }
   },
   "dependencies": {}
 }
