@@ -4,9 +4,9 @@
     "win": "2.2091"
   },
   "id": "local.framebuffer",
-  "name": "FrameBuffer",
+  "name": "Frame Buffer",
   "version": "1.0.0",
-  "developer": "NotVoidGames&ChatGPT",
+  "developer": "NotVoidGames",
   "description": "Frame-window controls and diagnostics for Geometry Dash 2.2091.",
   "tags": ["gameplay", "utility", "hack"],
   "settings": {
