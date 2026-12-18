@@ -6,9 +6,9 @@
   "id": "local.framebuffer",
   "name": "FrameBuffer",
   "version": "1.0.0",
-  "developer": "FrameBuffer",
+  "developer": "NotVoidGames&ChatGPT",
   "description": "Frame-window controls and diagnostics for Geometry Dash 2.2091.",
-  "tags": ["gameplay", "utility"],
+  "tags": ["gameplay", "utility", "hack"],
   "settings": {
     "increase-buffer": {
       "name": "Increase frame window",
