@@ -21,6 +21,8 @@ namespace pib {
     struct SimInput {
         int tick;
         bool down;
+        // Marks the specific follow-up edge required to validate a hold-mode prediction.
+        bool required = false;
     };
 
     struct SimRequest {
@@ -37,9 +39,6 @@ namespace pib {
         int actWindow = 0;
         // Total ticks to simulate.
         int horizon = 60;
-        // If set, the simulation is Unknown unless this follow-up input edge
-        // is actually reached within the horizon.
-        int requiredInputTick = -1;
         // Minimum tick that must be reached after the follow-up edge to give
         // its physics time to take effect.
         int requiredUntilTick = -1;

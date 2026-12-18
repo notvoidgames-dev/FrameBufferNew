@@ -163,13 +163,16 @@ namespace pib {
         bool airborne = false;
         int teleportTick = -1;
         size_t nextInput = 0;
-        bool requiredInputProcessed = request.requiredInputTick < 0;
+        bool requiredInputProcessed = std::none_of(
+            request.inputs.begin(), request.inputs.end(),
+            [](SimInput const& input) { return input.required; }
+        );
         int lastSimulatedTick = -1;
         for (int tick = 0; tick < request.horizon; ++tick) {
             lastSimulatedTick = tick;
             while (nextInput < request.inputs.size() && request.inputs[nextInput].tick <= tick) {
                 auto const& input = request.inputs[nextInput];
-                if (input.tick == request.requiredInputTick) requiredInputProcessed = true;
+                if (input.required) requiredInputProcessed = true;
                 if (input.down) simPlayer->pushButton(PlayerButton::Jump);
                 else simPlayer->releaseButton(PlayerButton::Jump);
                 ++nextInput;
