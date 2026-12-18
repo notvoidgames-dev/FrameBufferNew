@@ -124,7 +124,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
     struct Fields {
         Ref<CCLayer> simContainer;
         Ref<PlayerObject> simPlayer;
-        Ref<CCLabelBMFont> status;
+        Ref<cocos2d::CCLabelBMFont> status;
         PlayLayer* owner = nullptr;
 
         // Runs while GD destroys the level.
@@ -158,7 +158,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
         m_fields->simContainer = container;
         m_fields->simPlayer = sim;
 
-        auto label = CCLabelBMFont::create("", "chatFont.fnt");
+        auto label = cocos2d::CCLabelBMFont::create("", "chatFont.fnt");
         label->setAnchorPoint({ 0.f, 1.f });
         label->setScale(0.55f);
         label->setOpacity(220);

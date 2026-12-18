@@ -2,18 +2,18 @@
 
 #include <Geode/ui/Popup.hpp>
 
-class CCLabelBMFont;
+namespace cocos2d { class CCLabelBMFont; }
 
 class FrameBufferPopup : public geode::Popup {
 protected:
-    CCLabelBMFont* m_bufferValue = nullptr;
-    CCLabelBMFont* m_maximumValue = nullptr;
-    CCLabelBMFont* m_jumpValue = nullptr;
-    CCLabelBMFont* m_holdValue = nullptr;
-    CCLabelBMFont* m_bufferState = nullptr;
-    CCLabelBMFont* m_releaseState = nullptr;
-    CCLabelBMFont* m_hudState = nullptr;
-    CCLabelBMFont* m_selfCheckState = nullptr;
+    cocos2d::CCLabelBMFont* m_bufferValue = nullptr;
+    cocos2d::CCLabelBMFont* m_maximumValue = nullptr;
+    cocos2d::CCLabelBMFont* m_jumpValue = nullptr;
+    cocos2d::CCLabelBMFont* m_holdValue = nullptr;
+    cocos2d::CCLabelBMFont* m_bufferState = nullptr;
+    cocos2d::CCLabelBMFont* m_releaseState = nullptr;
+    cocos2d::CCLabelBMFont* m_hudState = nullptr;
+    cocos2d::CCLabelBMFont* m_selfCheckState = nullptr;
 
     ~FrameBufferPopup() override;
     bool init() override;

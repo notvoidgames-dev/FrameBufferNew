@@ -3,6 +3,7 @@
 #include "Settings.hpp"
 
 #include <Geode/Geode.hpp>
+#include <Geode/cocos/label_nodes/CCLabelBMFont.h>
 #include <Geode/binding/ButtonSprite.hpp>
 #include <Geode/binding/CCMenuItemSpriteExtra.hpp>
 #include <Geode/loader/Loader.hpp>
@@ -28,8 +29,8 @@ namespace {
     constexpr int TOGGLE_SELF_CHECK = 12;
     constexpr int RESET_BUFFER = 13;
 
-    CCLabelBMFont* makeMenuLabel(CCNode* parent, float x, float y, float scale) {
-        auto label = CCLabelBMFont::create("", "bigFont.fnt");
+    cocos2d::CCLabelBMFont* makeMenuLabel(CCNode* parent, float x, float y, float scale) {
+        auto label = cocos2d::CCLabelBMFont::create("", "bigFont.fnt");
         label->setScale(scale);
         label->setPosition({ x, y });
         parent->addChild(label);
@@ -106,7 +107,7 @@ bool FrameBufferPopup::init() {
 
     setTitle("FrameBuffer Control Center", "goldFont.fnt", 0.68f);
 
-    auto note = CCLabelBMFont::create(
+    auto note = cocos2d::CCLabelBMFont::create(
         "F1 closes this menu  |  Shift/Ctrl: buffer  |  F7: toggle  |  F8: reset",
         "chatFont.fnt"
     );
@@ -115,7 +116,7 @@ bool FrameBufferPopup::init() {
     note->setPosition({ 230.f, 352.f });
     m_mainLayer->addChild(note);
 
-    auto compatibility = CCLabelBMFont::create("", "chatFont.fnt");
+    auto compatibility = cocos2d::CCLabelBMFont::create("", "chatFont.fnt");
     compatibility->setScale(0.42f);
     compatibility->setPosition({ 230.f, 332.f });
     compatibility->setColor({ 170, 210, 190 });
