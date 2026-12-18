@@ -64,7 +64,15 @@ namespace pib {
 
         // Input timing differs between modes. Keep separate learned averages
         // so Cube taps cannot distort Wave/Robot holds or UFO click intervals.
-        std::array<Rhythm, 8> g_rhythm{};
+        // Start Wave at one 60-fps frame per edge: this conservative fallback
+        // preserves fast wave-spam cadence before enough personal samples exist.
+        std::array<Rhythm, 8> g_rhythm = [] {
+            std::array<Rhythm, 8> rhythms{};
+            auto& wave = rhythms[static_cast<size_t>(Gamemode::Wave)];
+            wave.held = 4.0;
+            wave.released = 4.0;
+            return rhythms;
+        }();
 
         Rhythm& rhythmFor(Gamemode mode) {
             return g_rhythm[static_cast<size_t>(mode)];
@@ -113,10 +121,32 @@ namespace pib {
 
             switch (mode) {
                 case Gamemode::Wave: {
-                    // The player flips back at their usual rhythm; a death
-                    // caused by this input shows up before or just after that.
-                    auto next = tick + std::max(1, expectedNextInput(mode, down));
-                    req.inputs.push_back({ next, !down, true });
+                    // Wave spam is a sequence of alternating press/release
+                    // edges, not a single hold followed by one assumed flip.
+                    // Forecast several edges using the player's separate held
+                    // and released rhythm samples, bounded by the hold horizon.
+                    constexpr int kMaxWaveForecastEdges = 8;
+                    auto next = tick;
+                    auto previousDown = down;
+                    int forecastEdges = 0;
+
+                    for (int edge = 0; edge < kMaxWaveForecastEdges; ++edge) {
+                        next += std::max(1, expectedNextInput(mode, previousDown));
+
+                        // Always include the immediate next edge so a short
+                        // horizon remains conservative. Add later spam edges
+                        // only when their follow-through fits the configured
+                        // simulation window.
+                        if (edge > 0 && next + 3 >= tick + cfg.holdHorizon) break;
+
+                        previousDown = !previousDown;
+                        req.inputs.push_back({ next, previousDown, false });
+                        ++forecastEdges;
+                    }
+
+                    // The final forecast edge and its follow-through must be
+                    // simulated before a candidate timing can count as safe.
+                    if (forecastEdges > 0) req.inputs.back().required = true;
                     req.requiredUntilTick = next + 3;
                     req.horizon = std::max(tick + 2, std::min(next + 4, tick + cfg.holdHorizon));
                     break;
