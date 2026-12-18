@@ -44,6 +44,9 @@ F8    = reset to 40 ticks (10 frames)
 The default window is 40 ticks; the Maximum buffer window setting permits
 up to 80 ticks. Shift/Ctrl still adjust by one tick at a time.
 
+The Hold-mode prediction horizon defaults to 16 ticks. A prediction will pass
+through unchanged when the next expected hold edge is beyond that horizon.
+
 CBF
 ---
 Click Between Frames is optional. FrameBuffer detects the supported CBF mod

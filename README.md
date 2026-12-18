@@ -14,6 +14,8 @@ timing is confirmed safe. Unknown predictions pass through immediately.
 - **F8:** reset the window to 40 ticks (10 frames).
 - Default maximum: 40 ticks (10 frames). Geode settings can raise the maximum
   to 80 ticks (20 frames).
+- Hold-mode prediction horizon defaults to 16 ticks. If the expected follow-up
+  edge is beyond the horizon, FrameBuffer treats the prediction as uncertain.
 
 ## CBF compatibility
 

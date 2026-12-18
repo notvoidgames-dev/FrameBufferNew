@@ -117,6 +117,7 @@ namespace pib {
                     // caused by this input shows up before or just after that.
                     auto next = tick + std::max(1, expectedNextInput(mode, down));
                     req.inputs.push_back({ next, !down });
+                    req.requiredInputTick = next;
                     req.horizon = std::max(tick + 2, std::min(next + 4, tick + cfg.holdHorizon));
                     break;
                 }
@@ -125,6 +126,7 @@ namespace pib {
                     req.inputs.push_back({ tick + held, false });
                     req.inputs.push_back({ next, true });
                     req.inputs.push_back({ next + held, false });
+                    req.requiredInputTick = tick + held;
                     req.horizon = std::max(tick + 2, std::min(next + 4, tick + cfg.holdHorizon));
                     break;
                 }

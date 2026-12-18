@@ -37,6 +37,9 @@ namespace pib {
         int actWindow = 0;
         // Total ticks to simulate.
         int horizon = 60;
+        // If set, the simulation is Unknown unless this follow-up input edge
+        // is actually reached within the horizon.
+        int requiredInputTick = -1;
         // End as Survived when the player has been airborne after the input
         // and touches down again; running out of ticks in the air is Unknown.
         bool stopOnLanding = false;

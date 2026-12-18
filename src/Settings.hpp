@@ -11,7 +11,7 @@ namespace pib {
         bool showStatus = true;
         bool logSaves = true;
         int jumpHorizon = 120;
-        int holdHorizon = 12;
+        int holdHorizon = 16;
         bool selfCheck = false;
         bool ignoreTwoPlayer = false;
     };

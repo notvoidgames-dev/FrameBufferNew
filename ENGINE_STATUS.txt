@@ -14,6 +14,8 @@ IMPLEMENTED
 - Optional CBF detection. When supported CBF is loaded and enabled, FrameBuffer
   temporarily enables CBF Click on Steps and restores the previous setting on exit.
 - Standalone queue path when CBF is not installed.
+- Hold-mode simulations must reach the expected follow-up edge; otherwise the
+  result is Unknown and that input is passed through.
 - Queue cleared on player death, restart/reset and level exit.
 - Version appears in the installed mod name and in the Windows artifact name.
 

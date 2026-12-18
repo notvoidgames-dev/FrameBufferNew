@@ -163,9 +163,12 @@ namespace pib {
         bool airborne = false;
         int teleportTick = -1;
         size_t nextInput = 0;
+        bool requiredInputProcessed = request.requiredInputTick < 0;
         for (int tick = 0; tick < request.horizon; ++tick) {
             while (nextInput < request.inputs.size() && request.inputs[nextInput].tick <= tick) {
-                if (request.inputs[nextInput].down) simPlayer->pushButton(PlayerButton::Jump);
+                auto const& input = request.inputs[nextInput];
+                if (input.tick == request.requiredInputTick) requiredInputProcessed = true;
+                if (input.down) simPlayer->pushButton(PlayerButton::Jump);
                 else simPlayer->releaseButton(PlayerButton::Jump);
                 ++nextInput;
             }
@@ -225,6 +228,11 @@ namespace pib {
         if (result.outcome == SimOutcome::Survived && request.stopOnLanding && airborne && !simPlayer->m_isOnGround) {
             // Ran out of ticks mid-air without landing or reaching an orb:
             // nothing proves this timing is safe (e.g. falling into the void).
+            result.outcome = SimOutcome::Unknown;
+        }
+        if (result.outcome == SimOutcome::Survived && !requiredInputProcessed) {
+            // A hold-mode prediction is not safe if the expected release/next
+            // edge was outside the simulated window and therefore never ran.
             result.outcome = SimOutcome::Unknown;
         }
 
