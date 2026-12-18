@@ -226,7 +226,9 @@ class $modify(PIBPlayLayer, PlayLayer) {
         if (accent) {
             accent->setColor(enabled ? ccColor3B{ 70, 205, 255 } : ccColor3B{ 145, 150, 160 });
             if (background) {
-                accent->setContentSize({ 2.5f, background->getContentSize().height - 8.f });
+                auto badgeHeight = background->getContentSize().height;
+                accent->setContentSize({ 2.5f, badgeHeight - 8.f });
+                accent->setPosition({ 5.f, badgeHeight - 4.f });
             }
         }
     }
