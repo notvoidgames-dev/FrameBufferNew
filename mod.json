@@ -3,7 +3,7 @@
   "gd": { "win": "2.2091" },
   "id": "local.framebuffer",
   "name": "FrameBuffer",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "developer": "NotVoidGames & ChatGPT (predictive engine adapted from ZakME)",
   "description": "Collision-aware input buffering for Geometry Dash 2.2091.",
   "tags": ["gameplay", "utility"],
@@ -19,7 +19,7 @@
     "show-status": { "name": "Show live status", "description": "Shows a compact live buffer indicator with a dark background; delayed-input notices remain for 0.5 seconds.", "type": "bool", "default": true },
     "log-saves": { "name": "Log delayed inputs", "description": "Logs each input that was actually delayed.", "type": "bool", "default": true },
     "jump-horizon": { "name": "Click-mode prediction horizon", "description": "Maximum simulation ticks for Cube, Robot, Ball and Spider.", "type": "int", "default": 120, "min": 16, "max": 240 },
-    "hold-horizon": { "name": "Hold-mode prediction horizon", "description": "Maximum simulation ticks for Wave and UFO. Must include the expected Wave flip or full UFO tap/release cycle plus 3 follow-through ticks or the prediction passes through as uncertain.", "type": "int", "default": 40, "min": 4, "max": 60 },
+    "hold-horizon": { "name": "Hold-mode prediction horizon", "description": "Maximum simulation ticks for Wave and UFO. Wave prediction follows a short alternating spam sequence using your learned press/release rhythm; UFO prediction includes a full tap/release cycle.", "type": "int", "default": 40, "min": 4, "max": 60 },
     "self-check": { "name": "Prediction self-check (debug)", "description": "Compares selected predictions with subsequent real movement.", "type": "bool", "default": false }
   },
   "dependencies": {}
