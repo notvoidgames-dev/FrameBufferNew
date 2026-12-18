@@ -28,6 +28,7 @@ namespace {
     constexpr int TOGGLE_HUD = 11;
     constexpr int TOGGLE_SELF_CHECK = 12;
     constexpr int RESET_BUFFER = 13;
+    constexpr int TOGGLE_LOGGING = 14;
 
     cocos2d::CCLabelBMFont* makeMenuLabel(CCNode* parent, float x, float y, float scale) {
         auto label = cocos2d::CCLabelBMFont::create("", "bigFont.fnt");
@@ -69,7 +70,7 @@ void FrameBufferPopup::toggle() {
 
     auto popup = FrameBufferPopup::create();
     if (!popup) {
-        log::error("[FrameBuffer] Failed to create control menu");
+        log::error("[FrameBuffer] Failed to create settings menu");
         return;
     }
 
@@ -105,7 +106,7 @@ void FrameBufferPopup::onClose(CCObject* sender) {
 bool FrameBufferPopup::init() {
     if (!Popup::init(460.f, 400.f)) return false;
 
-    setTitle("FrameBuffer Control Center", "goldFont.fnt", 0.68f);
+    setTitle("FrameBuffer Settings", "goldFont.fnt", 0.68f);
 
     auto note = cocos2d::CCLabelBMFont::create(
         "F1 closes this menu  |  Shift/Ctrl: buffer  |  F7: toggle  |  F8: reset",
@@ -131,8 +132,10 @@ bool FrameBufferPopup::init() {
     m_jumpValue = makeMenuLabel(m_mainLayer, 230.f, 237.f, 0.48f);
     m_holdValue = makeMenuLabel(m_mainLayer, 230.f, 202.f, 0.48f);
 
-    m_bufferState = makeMenuLabel(m_mainLayer, 120.f, 112.f, 0.42f);
-    m_releaseState = makeMenuLabel(m_mainLayer, 340.f, 112.f, 0.42f);
+    // Three compact behavior toggles across the first row, then display/debug options below.
+    m_bufferState = makeMenuLabel(m_mainLayer, 80.f, 112.f, 0.34f);
+    m_releaseState = makeMenuLabel(m_mainLayer, 230.f, 112.f, 0.34f);
+    m_loggingState = makeMenuLabel(m_mainLayer, 380.f, 112.f, 0.34f);
     m_hudState = makeMenuLabel(m_mainLayer, 120.f, 54.f, 0.42f);
     m_selfCheckState = makeMenuLabel(m_mainLayer, 340.f, 54.f, 0.42f);
 
@@ -152,8 +155,9 @@ bool FrameBufferPopup::init() {
     addActionButton(menu, "+4", HOLD_UP, { 370.f, 181.f });
 
     addActionButton(menu, "Reset 40", RESET_BUFFER, { 230.f, 150.f });
-    addActionButton(menu, "Toggle", TOGGLE_BUFFER, { 120.f, 86.f });
-    addActionButton(menu, "Toggle", TOGGLE_RELEASES, { 340.f, 86.f });
+    addActionButton(menu, "Toggle", TOGGLE_BUFFER, { 80.f, 86.f });
+    addActionButton(menu, "Toggle", TOGGLE_RELEASES, { 230.f, 86.f });
+    addActionButton(menu, "Toggle", TOGGLE_LOGGING, { 380.f, 86.f });
     addActionButton(menu, "Toggle", TOGGLE_HUD, { 120.f, 28.f });
     addActionButton(menu, "Toggle", TOGGLE_SELF_CHECK, { 340.f, 28.f });
 
@@ -185,13 +189,16 @@ void FrameBufferPopup::refreshValues() {
     ).c_str());
 
     m_bufferState->setString(fmt::format(
-        "Buffering: {}", cfg.enabled ? "ON" : "OFF"
+        "Buffer: {}", cfg.enabled ? "ON" : "OFF"
     ).c_str());
     m_releaseState->setString(fmt::format(
-        "Wave/Robot releases: {}", cfg.bufferReleases ? "ON" : "OFF"
+        "W/R releases: {}", cfg.bufferReleases ? "ON" : "OFF"
+    ).c_str());
+    m_loggingState->setString(fmt::format(
+        "Input logs: {}", cfg.logSaves ? "ON" : "OFF"
     ).c_str());
     m_hudState->setString(fmt::format(
-        "HUD status: {}", cfg.showStatus ? "ON" : "OFF"
+        "HUD: {}", cfg.showStatus ? "ON" : "OFF"
     ).c_str());
     m_selfCheckState->setString(fmt::format(
         "Self-check: {}", cfg.selfCheck ? "ON" : "OFF"
@@ -211,6 +218,7 @@ void FrameBufferPopup::onAction(CCObject* sender) {
         case HOLD_UP: adjustHoldHorizon(4); break;
         case TOGGLE_BUFFER: toggleBuffer(); break;
         case TOGGLE_RELEASES: toggleBufferReleases(); break;
+        case TOGGLE_LOGGING: toggleLogging(); break;
         case TOGGLE_HUD: toggleStatus(); break;
         case TOGGLE_SELF_CHECK: toggleSelfCheck(); break;
         case RESET_BUFFER: resetBuffer(); break;

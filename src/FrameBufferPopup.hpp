@@ -12,6 +12,7 @@ protected:
     cocos2d::CCLabelBMFont* m_holdValue = nullptr;
     cocos2d::CCLabelBMFont* m_bufferState = nullptr;
     cocos2d::CCLabelBMFont* m_releaseState = nullptr;
+    cocos2d::CCLabelBMFont* m_loggingState = nullptr;
     cocos2d::CCLabelBMFont* m_hudState = nullptr;
     cocos2d::CCLabelBMFont* m_selfCheckState = nullptr;
 

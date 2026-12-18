@@ -87,6 +87,12 @@ void toggleBufferReleases() {
     reload();
     notifyChanged();
 }
+void toggleLogging() {
+    auto mod = Mod::get();
+    mod->setSettingValue<bool>("log-saves", !settings().logSaves);
+    reload();
+    notifyChanged();
+}
 void toggleStatus() {
     auto mod = Mod::get();
     mod->setSettingValue<bool>("show-status", !settings().showStatus);

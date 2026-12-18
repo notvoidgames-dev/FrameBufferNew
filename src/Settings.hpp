@@ -24,6 +24,7 @@ namespace pib {
     void adjustJumpHorizon(int amount);
     void adjustHoldHorizon(int amount);
     void toggleBufferReleases();
+    void toggleLogging();
     void toggleStatus();
     void toggleSelfCheck();
     void initSettings(std::function<void()> onChanged);
