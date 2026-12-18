@@ -365,10 +365,12 @@ class $modify(PIBGameLayer, GJBaseGameLayer) {
     }
 };
 
-// Attempts made while FrameBuffer is loaded must not update a level's saved best percentage.
+// Do not record progress from attempts while FrameBuffer is loaded.
+// This intentionally blocks percentage saving for the whole session, including
+// a completion, so a run assisted by the mod cannot update a level record.
 class $modify(PIBGJGameLevel, GJGameLevel) {
-    void savePercentage(int percent, bool isPractice, int clicks, int attempts, bool valid) {
-        GJGameLevel::savePercentage(percent, isPractice, clicks, attempts, false);
+    void savePercentage(int percent, bool practiceMode, int clicks, int attempts, bool valid) {
+        // Deliberately do not call the original savePercentage.
     }
 };
 
