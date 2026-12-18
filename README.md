@@ -15,7 +15,8 @@ timing is confirmed safe. Unknown predictions pass through immediately.
 - Default maximum: 40 ticks (10 frames). Geode settings can raise the maximum
   to 80 ticks (20 frames).
 - Hold-mode prediction horizon defaults to 32 ticks. A delayed timing is
-  treated as uncertain unless the predicted follow-up edge is inside the horizon.
+  treated as uncertain unless the next Wave flip/UFO tap and three follow-through
+  physics ticks fit inside the horizon.
 
 ## CBF compatibility
 

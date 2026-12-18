@@ -40,6 +40,9 @@ namespace pib {
         // If set, the simulation is Unknown unless this follow-up input edge
         // is actually reached within the horizon.
         int requiredInputTick = -1;
+        // Minimum tick that must be reached after the follow-up edge to give
+        // its physics time to take effect.
+        int requiredUntilTick = -1;
         // End as Survived when the player has been airborne after the input
         // and touches down again; running out of ticks in the air is Unknown.
         bool stopOnLanding = false;

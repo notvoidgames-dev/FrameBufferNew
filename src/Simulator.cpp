@@ -164,7 +164,9 @@ namespace pib {
         int teleportTick = -1;
         size_t nextInput = 0;
         bool requiredInputProcessed = request.requiredInputTick < 0;
+        int lastSimulatedTick = -1;
         for (int tick = 0; tick < request.horizon; ++tick) {
+            lastSimulatedTick = tick;
             while (nextInput < request.inputs.size() && request.inputs[nextInput].tick <= tick) {
                 auto const& input = request.inputs[nextInput];
                 if (input.tick == request.requiredInputTick) requiredInputProcessed = true;
@@ -230,9 +232,12 @@ namespace pib {
             // nothing proves this timing is safe (e.g. falling into the void).
             result.outcome = SimOutcome::Unknown;
         }
-        if (result.outcome == SimOutcome::Survived && !requiredInputProcessed) {
+        if (result.outcome == SimOutcome::Survived &&
+            (!requiredInputProcessed ||
+                (request.requiredUntilTick >= 0 && lastSimulatedTick < request.requiredUntilTick)))
+        {
             // A hold-mode prediction is not safe if the expected release/next
-            // edge was outside the simulated window and therefore never ran.
+            // edge or its immediate follow-through was outside the window.
             result.outcome = SimOutcome::Unknown;
         }
 

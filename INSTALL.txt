@@ -45,7 +45,8 @@ The default window is 40 ticks; the Maximum buffer window setting permits
 up to 80 ticks. Shift/Ctrl still adjust by one tick at a time.
 
 The Hold-mode prediction horizon defaults to 32 ticks. A prediction will
-pass through unchanged when the next expected hold edge is beyond that horizon.
+pass through unchanged unless the next Wave flip/UFO tap and three follow-through
+physics ticks fit inside that horizon.
 
 CBF
 ---
