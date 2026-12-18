@@ -102,9 +102,13 @@ namespace pib {
         dst->copyAttributes(src);
         // Everything else the physics reads.
 #include "generated/PlayerStateCopy.inc"
-        dst->m_touchingRings->removeAllObjects();
-        if (src->m_touchingRings) {
-            dst->m_touchingRings->addObjectsFromArray(src->m_touchingRings);
+        // Some player states can have no touching-rings array. Never
+        // dereference the destination until both arrays are confirmed.
+        if (dst->m_touchingRings) {
+            dst->m_touchingRings->removeAllObjects();
+            if (src->m_touchingRings) {
+                dst->m_touchingRings->addObjectsFromArray(src->m_touchingRings);
+            }
         }
         dst->setPosition(src->getPosition());
         dst->setRotation(src->getRotation());
