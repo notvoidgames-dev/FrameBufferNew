@@ -8,6 +8,7 @@
 #include <Geode/modify/EffectGameObject.hpp>
 #include <Geode/modify/GameObject.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
+#include <Geode/modify/GJGameLevel.hpp>
 #include <Geode/modify/PlayerObject.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 
@@ -431,6 +432,11 @@ $on_mod(Loaded) {
     );
     if (!hooked) log::error("Failed to hook gameEventTriggered: {}", hooked.unwrapErr());
 
+    log::info("Predictive Input Buffer loaded. Mode: {}", currentModeName());
+}
+
+
+$on_game(Loaded) {
     listenForKeybindSettingPresses("increase-buffer", [](Keybind const&, bool down, bool repeat, double) {
         if (!down || repeat) return false;
         adjustBuffer(1);
@@ -455,6 +461,4 @@ $on_mod(Loaded) {
         refreshStatus();
         return true;
     });
-
-    log::info("Predictive Input Buffer loaded. Mode: {}", currentModeName());
 }
