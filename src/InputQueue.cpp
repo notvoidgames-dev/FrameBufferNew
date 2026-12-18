@@ -24,6 +24,14 @@ namespace pib {
         g_firing = true;
         layer->handleButton(input.down, input.button, input.isPlayer1);
         g_firing = false;
+
+        if (input.button == 1) {
+            m_holdDelay[input.isPlayer1 ? 0 : 1] = input.down ? input.delay : 0;
+        }
+    }
+
+    void InputQueue::noteImmediate(bool, int button, bool isPlayer1) {
+        if (button == 1) m_holdDelay[isPlayer1 ? 0 : 1] = 0;
     }
 
     void InputQueue::beginTick(GJBaseGameLayer* layer, bool isHalfTick) {
@@ -42,10 +50,12 @@ namespace pib {
         for (auto const& input : inputs) {
             if (!input.down) this->fire(layer, input);
         }
+        m_holdDelay.fill(0);
     }
 
     void InputQueue::reset() {
         m_inputs.clear();
+        m_holdDelay.fill(0);
         m_halfTicks = 0;
         m_currentTick = 0;
     }
