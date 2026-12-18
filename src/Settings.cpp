@@ -7,6 +7,12 @@ using namespace geode::prelude;
 namespace pib {
 namespace {
     Settings g_settings;
+    std::function<void()> g_onChanged;
+
+    void notifyChanged() {
+        if (g_onChanged) g_onChanged();
+    }
+
     void reload() {
         auto mod = Mod::get();
         g_settings.maxAllowedDelay = std::clamp(static_cast<int>(mod->getSettingValue<int64_t>("maximum-buffer-ticks")), 0, 80);
@@ -36,16 +42,19 @@ void adjustBuffer(int amount) {
     }
     mod->setSavedValue<int>("buffer-ticks", next);
     reload();
+    notifyChanged();
     log::info("[FrameBuffer] Buffer set to {} ticks ({:.2f} frames)", next, next / 4.0);
 }
 void toggleBuffer() {
     Mod::get()->setSettingValue<bool>("buffer-enabled", !settings().enabled);
     reload();
+    notifyChanged();
     log::info("[FrameBuffer] {}", settings().enabled ? "Buffer enabled" : "Buffer disabled");
 }
 void resetBuffer() {
     Mod::get()->setSavedValue<int>("buffer-ticks", std::min(40, settings().maxAllowedDelay));
     reload();
+    notifyChanged();
     log::info("[FrameBuffer] Buffer reset to {} ticks", settings().maxDelay);
 }
 void adjustMaximumBuffer(int amount) {
@@ -53,6 +62,7 @@ void adjustMaximumBuffer(int amount) {
     auto next = std::clamp(settings().maxAllowedDelay + amount, 0, 80);
     mod->setSettingValue<int64_t>("maximum-buffer-ticks", next);
     reload();
+    notifyChanged();
     log::info("[FrameBuffer] Maximum buffer window set to {} ticks", settings().maxAllowedDelay);
 }
 void adjustJumpHorizon(int amount) {
@@ -60,6 +70,7 @@ void adjustJumpHorizon(int amount) {
     auto next = std::clamp(settings().jumpHorizon + amount, 16, 240);
     mod->setSettingValue<int64_t>("jump-horizon", next);
     reload();
+    notifyChanged();
     log::info("[FrameBuffer] Jump prediction horizon set to {} ticks", settings().jumpHorizon);
 }
 void adjustHoldHorizon(int amount) {
@@ -67,28 +78,33 @@ void adjustHoldHorizon(int amount) {
     auto next = std::clamp(settings().holdHorizon + amount, 4, 60);
     mod->setSettingValue<int64_t>("hold-horizon", next);
     reload();
+    notifyChanged();
     log::info("[FrameBuffer] Hold prediction horizon set to {} ticks", settings().holdHorizon);
 }
 void toggleBufferReleases() {
     auto mod = Mod::get();
     mod->setSettingValue<bool>("buffer-releases", !settings().bufferReleases);
     reload();
+    notifyChanged();
 }
 void toggleStatus() {
     auto mod = Mod::get();
     mod->setSettingValue<bool>("show-status", !settings().showStatus);
     reload();
+    notifyChanged();
 }
 void toggleSelfCheck() {
     auto mod = Mod::get();
     mod->setSettingValue<bool>("self-check", !settings().selfCheck);
     reload();
+    notifyChanged();
 }
 void initSettings(std::function<void()> onChanged) {
+    g_onChanged = std::move(onChanged);
     reload();
-    listenForAllSettingChanges([onChanged = std::move(onChanged)](std::string_view, std::shared_ptr<SettingV3>) {
+    listenForAllSettingChanges([](std::string_view, std::shared_ptr<SettingV3>) {
         reload();
-        if (onChanged) onChanged();
+        notifyChanged();
     });
 }
 }
