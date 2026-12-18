@@ -32,9 +32,16 @@ namespace {
     bool g_cbfOriginalClickOnSteps = false;
     bool g_cbfCompatibility = false;
 
+    bool cbfTimingActive() {
+        return g_cbfCompatibility && g_cbfMod &&
+            (!g_cbfMod->hasSetting("soft-toggle") ||
+                !g_cbfMod->getSettingValue<bool>("soft-toggle"));
+    }
+
     void enableCbfCompatibility() {
         auto cbf = Loader::get()->getLoadedMod("syzzi.click_between_frames");
-        if (!cbf || !cbf->hasSetting("click-on-steps")) {
+        if (!cbf || !cbf->hasSetting("click-on-steps") ||
+            (cbf->hasSetting("soft-toggle") && cbf->getSettingValue<bool>("soft-toggle"))) {
             g_cbfMod = nullptr;
             g_cbfCompatibility = false;
             return;
@@ -170,7 +177,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
         label->setColor(settings().enabled ? ccColor3B{ 105, 225, 255 } : ccColor3B{ 160, 160, 160 });
         auto text = fmt::format("FB  {:.2f}f{}", settings().maxDelay / 4.0, settings().enabled ? "" : "  OFF");
         if (!lastSave.empty()) text += fmt::format("   +{}", lastSave);
-        if (g_cbfCompatibility) text += "  CBF";
+        if (cbfTimingActive()) text += "  CBF";
         label->setString(text.c_str());
     }
 
@@ -333,7 +340,7 @@ class $modify(PIBGameLayer, GJBaseGameLayer) {
     void handleButton(bool down, int button, bool isPlayer1) {
         TwoPlayerOverride twoPlayerOverride(this);
         auto& queue = inputQueue();
-        if (g_cbfCompatibility && !InputQueue::isFiring()) {
+        if (cbfTimingActive() && !InputQueue::isFiring()) {
             queue.alignIncomingToNextTick();
         }
         if (button == 1 && !Simulator::get().active()) {
