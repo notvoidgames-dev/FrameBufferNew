@@ -137,6 +137,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
 
     bool init(GJGameLevel* level, bool dontCreateObjects) {
         inputQueue().reset();
+        resetRhythm();
         lastSave.clear();
         g_check.pending = false;
         g_inputThisTick = false;
@@ -242,6 +243,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
 
     void onQuit() {
         inputQueue().reset();
+        resetRhythm();
         g_check.pending = false;
         g_inputThisTick = false;
         restoreCbfCompatibility();
