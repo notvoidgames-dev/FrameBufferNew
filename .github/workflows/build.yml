@@ -16,6 +16,15 @@ jobs:
       - name: Download repository
         uses: actions/checkout@v4
 
+      - name: Stamp version into mod name
+        id: modmeta
+        shell: pwsh
+        run: |
+          $meta = Get-Content mod.json -Raw | ConvertFrom-Json
+          $meta.name = "FrameBuffer v$($meta.version)"
+          $meta | ConvertTo-Json -Depth 100 | Set-Content -Path mod.json -Encoding utf8NoBOM
+          "version=$($meta.version)" >> $env:GITHUB_OUTPUT
+
       - name: Build Geode mod
         uses: geode-sdk/build-geode-mod@main
         id: build
@@ -27,6 +36,6 @@ jobs:
       - name: Upload Windows mod
         uses: actions/upload-artifact@v4
         with:
-          name: FrameBuffer-Windows
+          name: FrameBuffer-v${{ steps.modmeta.outputs.version }}-Windows
           path: ${{ steps.build.outputs.build-output }}/*.geode
           if-no-files-found: error

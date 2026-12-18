@@ -36,6 +36,10 @@ namespace {
     }
 }
 
+FrameBufferPopup::~FrameBufferPopup() {
+    if (g_openPopup == this) g_openPopup = nullptr;
+}
+
 FrameBufferPopup* FrameBufferPopup::create() {
     auto ret = new FrameBufferPopup();
     if (ret->init()) {
