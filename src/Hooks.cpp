@@ -368,6 +368,11 @@ class $modify(PIBGameLayer, GJBaseGameLayer) {
         if (!queue.empty()) {
             auto const& last = queue.pending().back();
             earliest = std::max(0, static_cast<int>(last.fireTick - now) + (last.down != down ? 1 : 0));
+            // Keep the same input-to-game offset for every event in a held
+            // sequence. Otherwise a release arriving while its delayed press
+            // is still queued can catch up to that press and collapse a long
+            // physical hold into a one-tick tap.
+            earliest = std::max(earliest, queue.chainDelay());
         }
 
         auto players = affectedPlayers(this, isPlayer1);
