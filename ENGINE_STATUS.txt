@@ -1,14 +1,42 @@
 FRAMEBUFFER - INPUT ENGINE STATUS
+================================
 
-Integrated on branch actual-buffer:
-- Predictive simulation and candidate-tick selection adapted from the GPL-3.0 reference project.
-- Input edge queue with press/release ordering and reset handling.
-- Shift/Ctrl adjust the maximum prediction window by exactly one physics tick.
-- Default maximum 40 ticks (10 frames); settings allow a custom maximum up to 80 ticks (20 frames).
-- F7 toggle, F8 reset, status label, and logging.
+Current source version: 1.1.3
+Target: Geometry Dash 2.2091 / Geode 6.1.0 / Windows
 
-Not yet verified:
-- Successful build against this repository's Geode 6.1.0 SDK workflow.
-- In-game behavior across every mode, portal sequence, dual configuration, and level object.
-- Ship and Swing are intentionally pass-through. Unknown simulations are not considered safe.
-- Moving-object and complex dual predictions can be imperfect.
+IMPLEMENTED
+-----------
+- Predictive player simulation and candidate physics-tick selection.
+- Ordered press/release queue with per-input delay offsets.
+- Shift/Ctrl adjust the window by one physics tick (1/240 second).
+- Default window 40 ticks (10 frames); settings allow up to 80 ticks.
+- F7 toggle, F8 reset, saved window value, HUD indicator and short saved-input toast.
+- Optional CBF detection. When supported CBF is loaded and enabled, FrameBuffer
+  temporarily enables CBF Click on Steps and restores the previous setting on exit.
+- Standalone queue path when CBF is not installed.
+- Queue cleared on player death, restart/reset and level exit.
+- Version appears in the installed mod name and in the Windows artifact name.
+
+MODE SUPPORT
+------------
+- Cube, Ball, UFO, Wave, Robot and Spider are handled by the predictor.
+- Wave and Robot include release-edge handling.
+- Ship and Swing pass through unchanged.
+- Unknown/unsupported simulation outcomes are passed through rather than
+  treated as safe.
+
+KNOWN LIMITATIONS
+-----------------
+- Moving objects and complex dual-mode interactions can be imperfect.
+- Inputs around unsupported portals, teleports, speed/mirror changes and
+  other uncertain situations are passed through.
+- Percentage saving is blocked while the mod is loaded, including completion.
+- CI success verifies compilation/package creation, not in-game correctness.
+
+TESTING STILL REQUIRED
+----------------------
+- In-game test with CBF installed and enabled.
+- In-game test without CBF.
+- Long holds and short taps in Wave and Robot, including releases that arrive
+  while a delayed press is still queued.
+- Cube/Ball/UFO/Spider, dual, checkpoints, death/restart and FPS variations.

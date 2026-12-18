@@ -1,13 +1,13 @@
 # FrameBuffer
 
-Frame-window controls and diagnostics for Geometry Dash 2.2091.
+Collision-aware predictive input buffering for Geometry Dash 2.2091.
 
 **Default controls**
-- Shift: increase the selected frame window by one.
-- Ctrl: decrease the selected frame window by one.
+- Shift: increase the prediction window by one physics tick.
+- Ctrl: decrease the prediction window by one physics tick.
+- F7: toggle predictive buffering.
+- F8: reset to 40 ticks (10 frames).
 
-The selected value is saved between sessions. The current project includes
-the mod-list identity, icon, keybinds, counter, and diagnostic console.
-
-> The collision-aware input prediction and replay engine is not implemented
-> in this version. This mod does not currently buffer gameplay inputs.
+Click Between Frames is optional. FrameBuffer uses its own queue without CBF
+and enables CBF Click on Steps temporarily when the supported CBF mod is active.
+Wave and Robot release edges are handled as well as press edges.

@@ -1,48 +1,35 @@
 FRAMEBUFFER - README
 ====================
 
-WHAT THIS PROJECT IS
---------------------
-FrameBuffer is a Windows Geode mod project targeting Geometry Dash 2.2091
-and the Geode 6.1.0 SDK line.
+FrameBuffer is a Windows Geode mod for Geometry Dash 2.2091 and Geode 6.1.0.
+It uses predictive simulation to delay an input only when an immediate input
+is predicted to be lethal and a later physics tick is confirmed safe.
 
-The mod metadata and logo are included so that, after it is successfully
-built and installed, it appears in Geode's installed-mod list with the name
-"FrameBuffer", its own icon, and a View page like the example screenshot.
+CONTROLS
+--------
+SHIFT = increase prediction window by 1 physics tick (1/240 second)
+CTRL  = decrease prediction window by 1 physics tick
+F7    = toggle predictive buffering
+F8    = reset to 40 ticks (10 frames)
 
-CURRENT FUNCTIONALITY
----------------------
-- Opens a Windows diagnostic console when Geometry Dash loads the mod.
-- SHIFT increases the selected frame-window counter by one.
-- CTRL decreases the counter by one.
-- The counter is clamped from 0 to 60 frames.
-- The selected counter is saved between sessions.
-- Geode's keybind settings allow the two keys to be remapped.
-- Console and Geode logs report the selected counter.
+The default window is 40 physics ticks. Geode settings allow a maximum of
+80 ticks (20 frames).
 
-IMPORTANT LIMITATION
---------------------
-This build is NOT yet a working collision-aware input-buffer mod. The code
-currently provides the discoverable Geode mod, adjustable frame counter,
-persistence, keybinds, and diagnostic console. It does not yet predict player
-physics, decide whether an early click would be lethal, or replay that click
-on a later safe frame. The console deliberately prints
-"input engine: NOT IMPLEMENTED" so it never pretends a click was buffered.
+CBF
+---
+Click Between Frames is optional. If syzzi.click_between_frames is installed
+and enabled, FrameBuffer temporarily enables CBF's Click on Steps option to
+synchronize input timing. The previous setting is restored when leaving the
+level. Without CBF, FrameBuffer uses its own input queue.
 
-A real Monster-style implementation needs a 2.2091-specific prediction
-system that safely simulates future player states without changing the live
-player, then queues and replays only inputs whose later predicted state is
-safe. That part needs dedicated in-game testing and is not claimed complete.
+MODE SUPPORT
+------------
+Cube, Ball, UFO, Wave, Robot and Spider are supported. Wave and Robot also
+handle release edges. Ship and Swing pass through unchanged. Unsupported or
+uncertain situations pass through instead of being treated as safe.
 
-PROJECT FILES
--------------
-mod.json          Geode mod identity, target versions, and keybind settings.
-logo.png          Icon shown in Geode's mod list and View page.
-src/main.cpp      Mod startup, console, keybind handlers, and saved counter.
-CMakeLists.txt    Geode SDK build configuration.
-README.txt        This file.
-INSTALL.txt       Windows build/install instructions.
-ENGINE_STATUS.txt Detailed status and remaining input-engine work.
-about.md          Description displayed by Geode.
+Percentage saving is disabled while FrameBuffer is loaded, including 100%
+completion. This prevents assisted runs from updating level records.
 
-See INSTALL.txt before building.
+The source is still subject to in-game testing. A successful build alone does
+not prove every level, mode or CBF interaction behaves correctly.

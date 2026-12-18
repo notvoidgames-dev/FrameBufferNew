@@ -138,6 +138,8 @@ class $modify(PIBPlayLayer, PlayLayer) {
     bool init(GJGameLevel* level, bool dontCreateObjects) {
         inputQueue().reset();
         lastSave.clear();
+        g_check.pending = false;
+        g_inputThisTick = false;
         if (!PlayLayer::init(level, dontCreateObjects)) return false;
         g_playLayer = this;
         m_fields->owner = this;
@@ -213,6 +215,13 @@ class $modify(PIBPlayLayer, PlayLayer) {
                 log::warn("self-check: died in {} but the prediction survived", gamemodeName(g_check.mode));
             }
         }
+        if (player == m_player1 || player == m_player2) {
+            // Never let a delayed press/release leak into the death animation
+            // or a later attempt. A restart will initialize the tick clock.
+            inputQueue().reset();
+            g_inputThisTick = false;
+            g_check.pending = false;
+        }
         PlayLayer::destroyPlayer(player, object);
     }
 
@@ -233,6 +242,8 @@ class $modify(PIBPlayLayer, PlayLayer) {
 
     void onQuit() {
         inputQueue().reset();
+        g_check.pending = false;
+        g_inputThisTick = false;
         restoreCbfCompatibility();
         if (g_playLayer == this) g_playLayer = nullptr;
         PlayLayer::onQuit();
