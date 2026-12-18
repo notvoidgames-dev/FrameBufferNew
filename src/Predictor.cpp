@@ -126,7 +126,7 @@ namespace pib {
                     req.inputs.push_back({ tick + held, false });
                     req.inputs.push_back({ next, true });
                     req.inputs.push_back({ next + held, false });
-                    req.requiredInputTick = tick + held;
+                    req.requiredInputTick = next;
                     req.horizon = std::max(tick + 2, std::min(next + 4, tick + cfg.holdHorizon));
                     break;
                 }

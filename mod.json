@@ -18,7 +18,7 @@
     "show-status": { "name": "Show live status", "description": "Shows a compact live buffer indicator; delayed-input notices disappear after 0.3 seconds.", "type": "bool", "default": true },
     "log-saves": { "name": "Log delayed inputs", "description": "Logs each input that was actually delayed.", "type": "bool", "default": true },
     "jump-horizon": { "name": "Click-mode prediction horizon", "description": "Maximum simulation ticks for Cube, Robot, Ball and Spider.", "type": "int", "default": 120, "min": 16, "max": 240 },
-    "hold-horizon": { "name": "Hold-mode prediction horizon", "description": "Maximum simulation ticks for Wave and UFO. Must include the next expected release/input edge or the prediction passes through as uncertain.", "type": "int", "default": 16, "min": 4, "max": 60 },
+    "hold-horizon": { "name": "Hold-mode prediction horizon", "description": "Maximum simulation ticks for Wave and UFO. Must include the next expected Wave flip or UFO tap or the prediction passes through as uncertain.", "type": "int", "default": 32, "min": 4, "max": 60 },
     "self-check": { "name": "Prediction self-check (debug)", "description": "Compares selected predictions with subsequent real movement.", "type": "bool", "default": false }
   },
   "dependencies": {}
