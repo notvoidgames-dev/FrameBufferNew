@@ -4,6 +4,7 @@
 - Add an F1-toggled in-game control center for buffer, prediction horizons,
   release handling, HUD visibility and self-check settings.
 - Keep F7/F8 and Shift/Ctrl shortcuts available.
+- Pause gameplay while the control center is open and restore the prior pause state when it closes.
 
 ## 1.1.3
 - Preserve the same delay offset for a release that arrives before its queued

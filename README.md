@@ -11,7 +11,7 @@ timing is confirmed safe. Unknown predictions pass through immediately.
 Press **F1** to open or close the FrameBuffer control center. It lets you adjust
 the current buffer, maximum buffer window, prediction horizons, buffering
 enable state, Wave/Robot release handling, HUD visibility and prediction
-self-check without leaving the level.
+self-check without leaving the level. The game is paused while the menu is open.
 
 ## Controls
 
