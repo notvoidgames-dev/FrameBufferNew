@@ -5,6 +5,7 @@
 #include "Simulator.hpp"
 
 #include <Geode/Geode.hpp>
+#include <Geode/cocos/label_nodes/CCLabelBMFont.h>
 #include <Geode/loader/SettingV3.hpp>
 #include <Geode/loader/Loader.hpp>
 #include <Geode/loader/Mod.hpp>
