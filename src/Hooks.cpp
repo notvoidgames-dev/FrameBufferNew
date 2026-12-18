@@ -365,6 +365,13 @@ class $modify(PIBGameLayer, GJBaseGameLayer) {
     }
 };
 
+// Attempts made while FrameBuffer is loaded must not update a level's saved best percentage.
+class $modify(PIBGJGameLevel, GJGameLevel) {
+    void savePercentage(int percent, bool isPractice, int clicks, int attempts, bool valid) {
+        GJGameLevel::savePercentage(percent, isPractice, clicks, attempts, false);
+    }
+};
+
 class $modify(PIBPlayerObject, PlayerObject) {
     void update(float dt) {
         auto layer = currentPlayLayer();
