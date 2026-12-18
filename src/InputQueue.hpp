@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <deque>
 
 class GJBaseGameLayer;
@@ -33,6 +34,17 @@ namespace pib {
         // the gaps between them (so a short tap stays a short tap).
         int chainDelay() const { return m_inputs.empty() ? 0 : m_inputs.back().delay; }
 
+        // Delay applied to the last delivered press; releases reuse it so a
+        // long physical hold stays the same length after buffering.
+        int heldDelay(bool isPlayer1) const { return m_holdDelay[isPlayer1 ? 0 : 1]; }
+
+        // CBF delivers its step-timed inputs before processCommands. Align the
+        // queue's notion of "now" to that upcoming physics tick.
+        void alignIncomingToNextTick() { m_currentTick = m_halfTicks / 2; }
+
+        // Track presses/releases that pass straight through the queue.
+        void noteImmediate(bool down, int button, bool isPlayer1);
+
         void push(bool down, int button, bool isPlayer1, int delay);
 
         // Called at the start of every processCommands, before the game reads
@@ -54,6 +66,7 @@ namespace pib {
         void fire(GJBaseGameLayer* layer, PendingInput const& input);
 
         std::deque<PendingInput> m_inputs;
+        std::array<int, 2> m_holdDelay{};
         long long m_halfTicks = 0;
         long long m_currentTick = 0;
     };
