@@ -10,6 +10,7 @@
   UFO tap/release cycle and three follow-through physics ticks are simulated;
   default horizon is 40 ticks.
 - Update project documentation to match the implemented engine and CBF behavior.
+- Keep CBF optional; the standalone input queue remains the fallback when CBF is absent.
 
 ## 1.1.2
 - Add optional Click Between Frames detection and synchronized Click on Steps path.
