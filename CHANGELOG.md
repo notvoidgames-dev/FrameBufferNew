@@ -11,6 +11,7 @@
   default horizon is 40 ticks.
 - Update project documentation to match the implemented engine and CBF behavior.
 - Keep CBF optional; the standalone input queue remains the fallback when CBF is absent.
+- Mark the exact required Wave/UFO follow-up event so a same-tick queued input cannot satisfy the safety check by accident.
 
 ## 1.1.2
 - Add optional Click Between Frames detection and synchronized Click on Steps path.
