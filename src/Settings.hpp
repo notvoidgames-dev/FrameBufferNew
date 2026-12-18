@@ -1,0 +1,24 @@
+#pragma once
+#include <functional>
+#include <string>
+
+namespace pib {
+    struct Settings {
+        int maxDelay = 40;
+        int maxAllowedDelay = 40;
+        bool enabled = true;
+        bool bufferReleases = true;
+        bool showStatus = true;
+        bool logSaves = true;
+        int jumpHorizon = 120;
+        int holdHorizon = 12;
+        bool selfCheck = false;
+        bool ignoreTwoPlayer = false;
+    };
+    Settings const& settings();
+    std::string currentModeName();
+    void adjustBuffer(int amount);
+    void toggleBuffer();
+    void resetBuffer();
+    void initSettings(std::function<void()> onChanged);
+}
