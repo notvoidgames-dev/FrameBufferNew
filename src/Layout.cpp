@@ -25,8 +25,6 @@ PIB_EXPECT_OFFSET(PlayerObject, m_maybeReverseSpeed, 0x9d8);
 PIB_EXPECT_OFFSET(PlayerObject, m_isDashing, 0x9ec);
 PIB_EXPECT_OFFSET(PlayerObject, m_vehicleSize, 0x9f8);
 PIB_EXPECT_OFFSET(PlayerObject, m_playerSpeed, 0x9fc);
-PIB_EXPECT_OFFSET(PlayerObject, m_shipRotation, 0xa00);
-PIB_EXPECT_OFFSET(PlayerObject, m_unkUnused3, 0xa10);
 PIB_EXPECT_OFFSET(PlayerObject, m_isLocked, 0xa32);
 PIB_EXPECT_OFFSET(PlayerObject, m_controlsDisabled, 0xa33);
 PIB_EXPECT_OFFSET(PlayerObject, m_lastGroundedPos, 0xa34);
