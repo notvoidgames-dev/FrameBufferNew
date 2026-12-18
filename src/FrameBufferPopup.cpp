@@ -13,7 +13,6 @@ using namespace pib;
 namespace {
     FrameBufferPopup* g_openPopup = nullptr;
     bool g_pausedDirectorForPopup = false;
-    bool g_shouldPauseDirector = false;
 
     constexpr int BUFFER_DOWN = 1;
     constexpr int BUFFER_UP = 2;
@@ -41,9 +40,9 @@ namespace {
 FrameBufferPopup::~FrameBufferPopup() {
     if (g_openPopup == this) {
         g_openPopup = nullptr;
-        g_shouldPauseDirector = false;
-        if (g_pausedDirectorForPopup) {
-            g_pausedDirectorForPopup = false;
+        bool resumeDirector = g_pausedDirectorForPopup;
+        g_pausedDirectorForPopup = false;
+        if (resumeDirector) {
             if (auto director = CCDirector::get(); director && director->isPaused()) {
                 director->resume();
             }
@@ -74,27 +73,15 @@ void FrameBufferPopup::toggle() {
     }
 
     auto director = CCDirector::get();
-    g_shouldPauseDirector = director && !director->isPaused();
+    bool shouldPauseDirector = director && !director->isPaused();
 
     g_openPopup = popup;
     popup->show();
 
-    // Let the popup entrance animation finish before freezing the game
-    // scheduler. Touch and keyboard dispatch remain active for the controls.
-    if (g_shouldPauseDirector) {
-        auto pauseAction = CCSequence::create(
-            CCDelayTime::create(0.3f),
-            CCCallFunc::create(popup, callfunc_selector(FrameBufferPopup::pauseDirectorForMenu)),
-            nullptr
-        );
-        popup->runAction(pauseAction);
-    }
-}
-
-void FrameBufferPopup::pauseDirectorForMenu() {
-    if (g_openPopup != this || !g_shouldPauseDirector) return;
-    g_shouldPauseDirector = false;
-    if (auto director = CCDirector::get(); director && !director->isPaused()) {
+    // FLAlertLayer starts a short entrance animation. Set the finished scale
+    // before pausing so the menu is immediately visible and interactive.
+    if (shouldPauseDirector) {
+        popup->setScale(1.f);
         director->pause();
         g_pausedDirectorForPopup = true;
     }
@@ -102,8 +89,6 @@ void FrameBufferPopup::pauseDirectorForMenu() {
 
 void FrameBufferPopup::onClose(CCObject* sender) {
     if (g_openPopup == this) g_openPopup = nullptr;
-    g_shouldPauseDirector = false;
-    this->stopAllActions();
 
     bool resumeDirector = g_pausedDirectorForPopup;
     g_pausedDirectorForPopup = false;

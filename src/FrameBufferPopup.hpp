@@ -17,7 +17,6 @@ protected:
 
     ~FrameBufferPopup() override;
     bool init() override;
-    void pauseDirectorForMenu();
     void onAction(cocos2d::CCObject* sender);
     void refreshValues();
     void addActionButton(cocos2d::CCMenu* menu, char const* text, int tag, cocos2d::CCPoint position);
