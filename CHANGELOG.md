@@ -6,8 +6,9 @@
 - Clear pending input on death, restart/reset and level exit; reset debug prediction and rhythm timestamps between levels.
 - Keep learned press/hold timing separate for each game mode. This prevents input rhythm from another mode skewing predictions.
 - Schedule Wave/UFO follow-up inputs relative to each candidate tick, not the start of the simulation window.
-- Treat hold-mode predictions as Unknown unless the next Wave flip/UFO tap
-  and three follow-through physics ticks are simulated; default horizon is 32.
+- Treat hold-mode predictions as Unknown unless the next Wave flip or full
+  UFO tap/release cycle and three follow-through physics ticks are simulated;
+  default horizon is 40 ticks.
 - Update project documentation to match the implemented engine and CBF behavior.
 
 ## 1.1.2
