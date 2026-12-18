@@ -8,8 +8,8 @@
   "description": "Collision-aware input buffering for Geometry Dash 2.2091.",
   "tags": ["gameplay", "utility"],
   "settings": {
-    "increase-buffer": { "name": "Increase buffer by 1 physics tick", "description": "Adds 1/240 second to the prediction window.", "type": "keybind", "default": ["LeftShift", "RightShift"], "category": "gameplay" },
-    "decrease-buffer": { "name": "Decrease buffer by 1 physics tick", "description": "Subtracts 1/240 second from the prediction window.", "type": "keybind", "default": ["LeftControl", "RightControl"], "category": "gameplay" },
+    "increase-buffer": { "name": "Increase buffer by 1 physics tick", "description": "Adds 1/240 second to the prediction window.", "type": "keybind", "default": "Shift", "category": "gameplay" },
+    "decrease-buffer": { "name": "Decrease buffer by 1 physics tick", "description": "Subtracts 1/240 second from the prediction window.", "type": "keybind", "default": "Control", "category": "gameplay" },
     "toggle-buffer": { "name": "Toggle input buffer", "description": "Temporarily enables or disables predictive buffering.", "type": "keybind", "default": "F7", "category": "gameplay" },
     "reset-buffer": { "name": "Reset buffer window", "description": "Resets the window to 40 ticks (10 frames).", "type": "keybind", "default": "F8", "category": "gameplay" },
     "maximum-buffer-ticks": { "name": "Maximum buffer window (physics ticks)", "description": "Default 40 ticks (10 frames). Increase to up to 80 ticks (20 frames) for a custom range. Shift/Ctrl still adjust by one tick.", "type": "int", "default": 40, "min": 0, "max": 80 },
