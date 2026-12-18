@@ -3,7 +3,7 @@
 ## 1.1.3
 - Preserve the same delay offset for a release that arrives before its queued
   press has fired, preventing a long hold from collapsing into a short tap.
-- Clear pending input and debug state when a real player dies or a level exits.
+- Clear pending input on death, restart/reset and level exit; reset debug prediction state between levels.
 - Update project documentation to match the implemented engine and CBF behavior.
 
 ## 1.1.2
