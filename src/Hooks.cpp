@@ -100,9 +100,9 @@ class $modify(PIBPlayLayer, PlayLayer) {
 
         auto label = CCLabelBMFont::create("", "chatFont.fnt");
         label->setAnchorPoint({ 0.f, 1.f });
-        label->setScale(0.5f);
-        label->setOpacity(180);
-        label->setPosition({ 4.f, CCDirector::get()->getWinSize().height - 14.f });
+        label->setScale(0.55f);
+        label->setOpacity(220);
+        label->setPosition({ 10.f, CCDirector::get()->getWinSize().height - 18.f });
         label->setZOrder(1000);
         this->addChild(label);
         m_fields->status = label;
@@ -118,9 +118,27 @@ class $modify(PIBPlayLayer, PlayLayer) {
         auto label = m_fields->status.data();
         if (!label) return;
         label->setVisible(settings().showStatus);
-        auto text = fmt::format("Input Buffer: {}", currentModeName());
-        if (!lastSave.empty()) text += fmt::format("  |  {}", lastSave);
+        label->setColor(settings().enabled ? ccColor3B{ 105, 225, 255 } : ccColor3B{ 160, 160, 160 });
+        auto text = fmt::format("FB  {:.2f}f{}", settings().maxDelay / 4.0, settings().enabled ? "" : "  OFF");
+        if (!lastSave.empty()) text += fmt::format("   +{}", lastSave);
         label->setString(text.c_str());
+    }
+
+    void clearSavedToast() {
+        lastSave.clear();
+        refreshStatus();
+    }
+
+    void showSavedToast() {
+        constexpr int kToastActionTag = 0xFB03;
+        this->stopActionByTag(kToastActionTag);
+        auto action = CCSequence::create(
+            CCDelayTime::create(0.3f),
+            CCCallFunc::create(this, callfunc_selector(PIBPlayLayer::clearSavedToast)),
+            nullptr
+        );
+        action->setTag(kToastActionTag);
+        this->runAction(action);
     }
 
     void destroyPlayer(PlayerObject* player, GameObject* object) {
@@ -316,6 +334,7 @@ class $modify(PIBGameLayer, GJBaseGameLayer) {
                     );
                 }
                 refreshStatus();
+                static_cast<PIBPlayLayer*>(currentPlayLayer())->showSavedToast();
             }
             else {
                 log::debug("{} checked in {} us: no delay", down ? "press" : "release", decision.micros);
