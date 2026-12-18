@@ -36,6 +36,7 @@ source ZIP; Geode needs the compiled package.
 
 CONTROLS
 --------
+F1    = open/close the in-game FrameBuffer control center
 SHIFT = increase buffer by 1 physics tick (1/240 second)
 CTRL  = decrease buffer by 1 physics tick
 F7    = toggle predictive buffering

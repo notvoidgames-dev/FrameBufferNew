@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.4
+- Add an F1-toggled in-game control center for buffer, prediction horizons,
+  release handling, HUD visibility and self-check settings.
+- Keep F7/F8 and Shift/Ctrl shortcuts available.
+
 ## 1.1.3
 - Preserve the same delay offset for a release that arrives before its queued
   press has fired, preventing a long hold from collapsing into a short tap.

@@ -3,11 +3,12 @@
   "gd": { "win": "2.2091" },
   "id": "local.framebuffer",
   "name": "FrameBuffer",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "developer": "NotVoidGames & ChatGPT (predictive engine adapted from ZakME)",
   "description": "Collision-aware input buffering for Geometry Dash 2.2091.",
   "tags": ["gameplay", "utility"],
   "settings": {
+    "open-menu": { "name": "Open FrameBuffer control menu", "description": "Opens or closes the in-game control center.", "type": "keybind", "default": "F1", "category": "gameplay" },
     "increase-buffer": { "name": "Increase buffer by 1 physics tick", "description": "Adds 1/240 second to the prediction window.", "type": "keybind", "default": "Shift", "category": "gameplay" },
     "decrease-buffer": { "name": "Decrease buffer by 1 physics tick", "description": "Subtracts 1/240 second from the prediction window.", "type": "keybind", "default": "Control", "category": "gameplay" },
     "toggle-buffer": { "name": "Toggle input buffer", "description": "Temporarily enables or disables predictive buffering.", "type": "keybind", "default": "F7", "category": "gameplay" },

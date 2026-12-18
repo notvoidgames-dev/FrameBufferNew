@@ -20,5 +20,11 @@ namespace pib {
     void adjustBuffer(int amount);
     void toggleBuffer();
     void resetBuffer();
+    void adjustMaximumBuffer(int amount);
+    void adjustJumpHorizon(int amount);
+    void adjustHoldHorizon(int amount);
+    void toggleBufferReleases();
+    void toggleStatus();
+    void toggleSelfCheck();
     void initSettings(std::function<void()> onChanged);
 }

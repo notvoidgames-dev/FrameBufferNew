@@ -1,3 +1,4 @@
+#include "FrameBufferPopup.hpp"
 #include "InputQueue.hpp"
 #include "Predictor.hpp"
 #include "Settings.hpp"
@@ -562,6 +563,11 @@ $on_mod(Loaded) {
 
 
 $on_game(Loaded) {
+    listenForKeybindSettingPresses("open-menu", [](Keybind const&, bool down, bool repeat, double) {
+        if (!down || repeat) return false;
+        FrameBufferPopup::toggle();
+        return true;
+    });
     listenForKeybindSettingPresses("increase-buffer", [](Keybind const&, bool down, bool repeat, double) {
         if (!down || repeat) return false;
         adjustBuffer(1);

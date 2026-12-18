@@ -48,6 +48,42 @@ void resetBuffer() {
     reload();
     log::info("[FrameBuffer] Buffer reset to {} ticks", settings().maxDelay);
 }
+void adjustMaximumBuffer(int amount) {
+    auto mod = Mod::get();
+    auto next = std::clamp(settings().maxAllowedDelay + amount, 0, 80);
+    mod->setSettingValue<int64_t>("maximum-buffer-ticks", next);
+    reload();
+    log::info("[FrameBuffer] Maximum buffer window set to {} ticks", settings().maxAllowedDelay);
+}
+void adjustJumpHorizon(int amount) {
+    auto mod = Mod::get();
+    auto next = std::clamp(settings().jumpHorizon + amount, 16, 240);
+    mod->setSettingValue<int64_t>("jump-horizon", next);
+    reload();
+    log::info("[FrameBuffer] Jump prediction horizon set to {} ticks", settings().jumpHorizon);
+}
+void adjustHoldHorizon(int amount) {
+    auto mod = Mod::get();
+    auto next = std::clamp(settings().holdHorizon + amount, 4, 60);
+    mod->setSettingValue<int64_t>("hold-horizon", next);
+    reload();
+    log::info("[FrameBuffer] Hold prediction horizon set to {} ticks", settings().holdHorizon);
+}
+void toggleBufferReleases() {
+    auto mod = Mod::get();
+    mod->setSettingValue<bool>("buffer-releases", !settings().bufferReleases);
+    reload();
+}
+void toggleStatus() {
+    auto mod = Mod::get();
+    mod->setSettingValue<bool>("show-status", !settings().showStatus);
+    reload();
+}
+void toggleSelfCheck() {
+    auto mod = Mod::get();
+    mod->setSettingValue<bool>("self-check", !settings().selfCheck);
+    reload();
+}
 void initSettings(std::function<void()> onChanged) {
     reload();
     listenForAllSettingChanges([onChanged = std::move(onChanged)](std::string_view, std::shared_ptr<SettingV3>) {

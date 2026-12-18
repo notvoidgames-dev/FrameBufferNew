@@ -6,8 +6,16 @@ The predictive input engine simulates candidate physics ticks and only delays
 an input when the immediate timing is predicted to kill the player and a later
 timing is confirmed safe. Unknown predictions pass through immediately.
 
+## In-game control center
+
+Press **F1** to open or close the FrameBuffer control center. It lets you adjust
+the current buffer, maximum buffer window, prediction horizons, buffering
+enable state, Wave/Robot release handling, HUD visibility and prediction
+self-check without leaving the level.
+
 ## Controls
 
+- **F1:** open/close the in-game control center.
 - **Shift:** increase the prediction window by one physics tick (1/240 second).
 - **Ctrl:** decrease it by one physics tick.
 - **F7:** toggle predictive buffering.
