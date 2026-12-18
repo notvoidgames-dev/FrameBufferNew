@@ -25,11 +25,11 @@ namespace pib {
     // Records when the player's own inputs arrive (not when the mod lets
     // them through), to learn their rhythm: how long they hold, how long
     // they let go, and how often they click.
-    void noteInput(bool down, long long tick);
+    void noteInput(bool down, long long tick, Gamemode mode);
     void resetRhythm();
 
     // Average press length in ticks.
-    int averageHoldTicks();
+    int averageHoldTicks(Gamemode mode);
 
     struct Decision {
         // Tick (relative to now) to hand the input to the game.

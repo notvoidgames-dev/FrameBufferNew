@@ -357,8 +357,18 @@ class $modify(PIBGameLayer, GJBaseGameLayer) {
         if (button == 1 && !Simulator::get().active()) {
             g_inputThisTick = true;
             g_check.pending = false;
-            // Learn the player's rhythm from when they actually clicked.
-            if (!InputQueue::isFiring()) noteInput(down, queue.currentTick());
+            // Learn timing separately for every mode affected by this edge.
+            // Deduplicate equal modes in dual so one physical edge is counted once.
+            if (!InputQueue::isFiring()) {
+                std::vector<Gamemode> notedModes;
+                for (auto player : affectedPlayers(this, isPlayer1)) {
+                    auto mode = gamemodeOf(player);
+                    if (std::find(notedModes.begin(), notedModes.end(), mode) == notedModes.end()) {
+                        noteInput(down, queue.currentTick(), mode);
+                        notedModes.push_back(mode);
+                    }
+                }
+            }
         }
         if (!shouldIntercept(this, button)) {
             if (button == 1 && !InputQueue::isFiring() && queue.empty()) {

@@ -5,6 +5,7 @@
 #include <Geode/Geode.hpp>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 
@@ -59,7 +60,15 @@ namespace pib {
             double pressInterval = 24.0;
             long long lastPress = -1;
             long long lastRelease = -1;
-        } g_rhythm;
+        };
+
+        // Input timing differs between modes. Keep separate learned averages
+        // so Cube taps cannot distort Wave/Robot holds or UFO click intervals.
+        std::array<Rhythm, 8> g_rhythm{};
+
+        Rhythm& rhythmFor(Gamemode mode) {
+            return g_rhythm[static_cast<size_t>(mode)];
+        }
 
         // Ticks a spider keeps being checked after teleporting: enough to catch
         // spikes or saws right at the landing spot.
@@ -76,13 +85,14 @@ namespace pib {
         // Ticks from this input until the player's next relevant input, or
         // -1 for jump modes, where the next decision point is the landing.
         int expectedNextInput(Gamemode mode, bool down) {
+            auto const& rhythm = rhythmFor(mode);
             double ticks;
             switch (mode) {
                 case Gamemode::Wave:
-                    ticks = down ? g_rhythm.held : g_rhythm.released;
+                    ticks = down ? rhythm.held : rhythm.released;
                     break;
                 case Gamemode::Ufo:
-                    ticks = g_rhythm.pressInterval;
+                    ticks = rhythm.pressInterval;
                     break;
                 default:
                     return -1;
@@ -93,7 +103,7 @@ namespace pib {
         SimRequest requestFor(PlayerObject* player, bool down, int tick, std::vector<SimInput> const& queued) {
             auto const& cfg = settings();
             auto mode = gamemodeOf(player);
-            auto held = averageHoldTicks();
+            auto held = averageHoldTicks(mode);
 
             SimRequest req;
             req.source = player;
@@ -135,8 +145,8 @@ namespace pib {
         }
     }
 
-    void noteInput(bool down, long long tick) {
-        auto& r = g_rhythm;
+    void noteInput(bool down, long long tick, Gamemode mode) {
+        auto& r = rhythmFor(mode);
         if (down) {
             if (r.lastRelease >= 0 && tick - r.lastRelease <= kMaxRhythmGap) blend(r.released, tick - r.lastRelease);
             if (r.lastPress >= 0 && tick - r.lastPress <= kMaxRhythmGap) blend(r.pressInterval, tick - r.lastPress);
@@ -149,12 +159,14 @@ namespace pib {
     }
 
     void resetRhythm() {
-        g_rhythm.lastPress = -1;
-        g_rhythm.lastRelease = -1;
+        for (auto& rhythm : g_rhythm) {
+            rhythm.lastPress = -1;
+            rhythm.lastRelease = -1;
+        }
     }
 
-    int averageHoldTicks() {
-        return std::max(1, static_cast<int>(std::lround(g_rhythm.held)));
+    int averageHoldTicks(Gamemode mode) {
+        return std::max(1, static_cast<int>(std::lround(rhythmFor(mode).held)));
     }
 
     Decision chooseFireTick(GJBaseGameLayer* layer, PlayerObject* sim, bool down,
