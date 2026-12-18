@@ -127,6 +127,7 @@ namespace pib {
                     // and released rhythm samples, bounded by the hold horizon.
                     constexpr int kMaxWaveForecastEdges = 8;
                     auto next = tick;
+                    auto lastForecastTick = tick;
                     auto previousDown = down;
                     int forecastEdges = 0;
 
@@ -141,14 +142,16 @@ namespace pib {
 
                         previousDown = !previousDown;
                         req.inputs.push_back({ next, previousDown, false });
+                        lastForecastTick = next;
                         ++forecastEdges;
                     }
 
                     // The final forecast edge and its follow-through must be
                     // simulated before a candidate timing can count as safe.
                     if (forecastEdges > 0) req.inputs.back().required = true;
-                    req.requiredUntilTick = next + 3;
-                    req.horizon = std::max(tick + 2, std::min(next + 4, tick + cfg.holdHorizon));
+                    req.requiredUntilTick = lastForecastTick + 3;
+                    req.horizon = std::max(tick + 2,
+                        std::min(lastForecastTick + 4, tick + cfg.holdHorizon));
                     break;
                 }
                 case Gamemode::Ufo: {
