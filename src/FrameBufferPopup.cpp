@@ -126,10 +126,10 @@ bool FrameBufferPopup::init() {
         : "CBF optional - standalone input buffering ready");
     m_mainLayer->addChild(compatibility);
 
-    m_bufferValue = makeMenuLabel(m_mainLayer, 230.f, 295.f, 0.48f);
-    m_maximumValue = makeMenuLabel(m_mainLayer, 230.f, 260.f, 0.48f);
-    m_jumpValue = makeMenuLabel(m_mainLayer, 230.f, 225.f, 0.48f);
-    m_holdValue = makeMenuLabel(m_mainLayer, 230.f, 190.f, 0.48f);
+    m_bufferValue = makeMenuLabel(m_mainLayer, 230.f, 307.f, 0.48f);
+    m_maximumValue = makeMenuLabel(m_mainLayer, 230.f, 272.f, 0.48f);
+    m_jumpValue = makeMenuLabel(m_mainLayer, 230.f, 237.f, 0.48f);
+    m_holdValue = makeMenuLabel(m_mainLayer, 230.f, 202.f, 0.48f);
 
     m_bufferState = makeMenuLabel(m_mainLayer, 120.f, 112.f, 0.42f);
     m_releaseState = makeMenuLabel(m_mainLayer, 340.f, 112.f, 0.42f);
@@ -142,14 +142,14 @@ bool FrameBufferPopup::init() {
     menu->setPosition({ 230.f, 200.f });
     m_mainLayer->addChild(menu);
 
-    addActionButton(menu, "-1", BUFFER_DOWN, { 125.f, 295.f });
-    addActionButton(menu, "+1", BUFFER_UP, { 335.f, 295.f });
-    addActionButton(menu, "-4", MAXIMUM_DOWN, { 125.f, 260.f });
-    addActionButton(menu, "+4", MAXIMUM_UP, { 335.f, 260.f });
-    addActionButton(menu, "-4", JUMP_DOWN, { 125.f, 225.f });
-    addActionButton(menu, "+4", JUMP_UP, { 335.f, 225.f });
-    addActionButton(menu, "-4", HOLD_DOWN, { 125.f, 190.f });
-    addActionButton(menu, "+4", HOLD_UP, { 335.f, 190.f });
+    addActionButton(menu, "-1", BUFFER_DOWN, { 90.f, 286.f });
+    addActionButton(menu, "+1", BUFFER_UP, { 370.f, 286.f });
+    addActionButton(menu, "-4", MAXIMUM_DOWN, { 90.f, 251.f });
+    addActionButton(menu, "+4", MAXIMUM_UP, { 370.f, 251.f });
+    addActionButton(menu, "-4", JUMP_DOWN, { 90.f, 216.f });
+    addActionButton(menu, "+4", JUMP_UP, { 370.f, 216.f });
+    addActionButton(menu, "-4", HOLD_DOWN, { 90.f, 181.f });
+    addActionButton(menu, "+4", HOLD_UP, { 370.f, 181.f });
 
     addActionButton(menu, "Reset 40", RESET_BUFFER, { 230.f, 150.f });
     addActionButton(menu, "Toggle", TOGGLE_BUFFER, { 120.f, 86.f });
