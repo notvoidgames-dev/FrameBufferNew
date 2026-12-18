@@ -5,6 +5,7 @@
 
 #include <Geode/Geode.hpp>
 #include <Geode/loader/SettingV3.hpp>
+#include <Geode/loader/Loader.hpp>
 #include <Geode/modify/EffectGameObject.hpp>
 #include <Geode/modify/GameObject.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
@@ -22,6 +23,49 @@ using namespace pib;
 namespace {
     std::string lastSave;
     int g_saves = 0;
+
+    // CBF replays timestamped inputs immediately before processCommands.
+    // When it is present, temporarily use its 240-TPS Click on Steps mode so
+    // FrameBuffer's physics-tick queue and CBF's step queue share one clock.
+    Mod* g_cbfMod = nullptr;
+    bool g_cbfOriginalClickOnSteps = false;
+    bool g_cbfCompatibility = false;
+
+    void enableCbfCompatibility() {
+        auto cbf = Loader::get()->getLoadedMod("syzzi.click_between_frames");
+        if (!cbf || !cbf->hasSetting("click-on-steps")) {
+            g_cbfMod = nullptr;
+            g_cbfCompatibility = false;
+            return;
+        }
+
+        g_cbfMod = cbf;
+        g_cbfOriginalClickOnSteps = cbf->getSettingValue<bool>("click-on-steps");
+        g_cbfCompatibility = true;
+
+        if (!g_cbfOriginalClickOnSteps) {
+            cbf->setSettingValue<bool>("click-on-steps", true);
+        }
+
+        log::info(
+            "[FrameBuffer] CBF detected; temporarily using CBF Click on Steps for synchronized 240-TPS input timing."
+        );
+    }
+
+    void restoreCbfCompatibility() {
+        if (!g_cbfCompatibility) return;
+
+        // Restore only if the value is still the one FrameBuffer set. This
+        // avoids overwriting a change the user made while playing.
+        if (g_cbfMod && !g_cbfOriginalClickOnSteps &&
+            g_cbfMod->getSettingValue<bool>("click-on-steps"))
+        {
+            g_cbfMod->setSettingValue<bool>("click-on-steps", false);
+        }
+
+        g_cbfMod = nullptr;
+        g_cbfCompatibility = false;
+    }
 
     // The level being played. PlayLayer::get() can't be used: it reads
     // GameManager::m_playLayer, which is misplaced in the 2.2091 bindings.
@@ -76,7 +120,10 @@ class $modify(PIBPlayLayer, PlayLayer) {
 
         // Runs while GD destroys the level.
         ~Fields() {
-            if (owner && g_playLayer == owner) g_playLayer = nullptr;
+            if (owner && g_playLayer == owner) {
+                g_playLayer = nullptr;
+                restoreCbfCompatibility();
+            }
         }
     };
 
@@ -86,6 +133,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
         if (!PlayLayer::init(level, dontCreateObjects)) return false;
         g_playLayer = this;
         m_fields->owner = this;
+        enableCbfCompatibility();
 
         // The simulated player and everything it spawns (particles, trails)
         // live in an invisible layer that shares the object layer's space.
@@ -121,6 +169,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
         label->setColor(settings().enabled ? ccColor3B{ 105, 225, 255 } : ccColor3B{ 160, 160, 160 });
         auto text = fmt::format("FB  {:.2f}f{}", settings().maxDelay / 4.0, settings().enabled ? "" : "  OFF");
         if (!lastSave.empty()) text += fmt::format("   +{}", lastSave);
+        if (g_cbfCompatibility) text += "  CBF";
         label->setString(text.c_str());
     }
 
@@ -176,6 +225,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
 
     void onQuit() {
         inputQueue().reset();
+        restoreCbfCompatibility();
         if (g_playLayer == this) g_playLayer = nullptr;
         PlayLayer::onQuit();
     }
@@ -271,11 +321,20 @@ namespace {
 }
 
 class $modify(PIBGameLayer, GJBaseGameLayer) {
+    static void onModify(auto& self) {
+        // CBF must finish dispatching its step-timed inputs before our queue
+        // advances the shared physics-tick clock.
+        (void) self.setHookPriority("GJBaseGameLayer::processCommands", Priority::VeryLate);
+    }
+
     // Every input reaches this from processQueuedButtons, inside the tick it
     // takes effect on.
     void handleButton(bool down, int button, bool isPlayer1) {
         TwoPlayerOverride twoPlayerOverride(this);
         auto& queue = inputQueue();
+        if (g_cbfCompatibility && !InputQueue::isFiring()) {
+            queue.alignIncomingToNextTick();
+        }
         if (button == 1 && !Simulator::get().active()) {
             g_inputThisTick = true;
             g_check.pending = false;
@@ -283,6 +342,9 @@ class $modify(PIBGameLayer, GJBaseGameLayer) {
             if (!InputQueue::isFiring()) noteInput(down, queue.currentTick());
         }
         if (!shouldIntercept(this, button)) {
+            if (button == 1 && !InputQueue::isFiring() && queue.empty()) {
+                queue.noteImmediate(down, button, isPlayer1);
+            }
             return GJBaseGameLayer::handleButton(down, button, isPlayer1);
         }
 
@@ -306,9 +368,16 @@ class $modify(PIBGameLayer, GJBaseGameLayer) {
         bool relevant = !players.empty() && std::all_of(players.begin(), players.end(),
             [](PlayerObject* p) { return isBuffered(gamemodeOf(p)); });
         if (relevant && !down) {
-            // Releases only matter in hold modes.
+            // Releases matter in modes where the duration of a hold changes
+            // player physics (Wave and Robot).
             relevant = settings().bufferReleases && std::any_of(players.begin(), players.end(),
                 [](PlayerObject* p) { return isHoldMode(gamemodeOf(p)); });
+
+            // If the press has already fired, carry its original delay onto
+            // the release. This preserves the exact held duration.
+            if (relevant && queue.empty()) {
+                earliest = std::max(earliest, queue.heldDelay(isPlayer1));
+            }
         }
 
         int fireTick = earliest;
@@ -345,6 +414,7 @@ class $modify(PIBGameLayer, GJBaseGameLayer) {
             queue.push(down, button, isPlayer1, fireTick);
             return;
         }
+        queue.noteImmediate(down, button, isPlayer1);
         GJBaseGameLayer::handleButton(down, button, isPlayer1);
     }
 
