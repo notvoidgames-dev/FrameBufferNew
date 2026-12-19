@@ -24,8 +24,7 @@ namespace {
         // PauseLayer::onResume removes the native pause layer and resumes the
         // exact gameplay pause created when this popup was opened. Queue it so
         // the FrameBuffer popup can finish closing before the pause layer exits.
-        Ref<PlayLayer> pausedLayer = PlayLayer::get();
-        Loader::get()->queueInMainThread([pausedLayer] {
+        Loader::get()->queueInMainThread([] {
             if (auto scene = CCScene::get()) {
                 if (auto pause = scene->getChildByType<PauseLayer>(0)) {
                     pause->onResume(pause);
@@ -35,7 +34,7 @@ namespace {
 
             // Fallback for an unusual case where GD paused the PlayLayer but
             // did not leave a PauseLayer in the scene.
-            if (pausedLayer && pausedLayer->m_isPaused) {
+            if (auto pausedLayer = getFrameBufferPlayLayer(); pausedLayer && pausedLayer->m_isPaused) {
                 pausedLayer->resume();
             }
         });
@@ -96,7 +95,7 @@ void FrameBufferPopup::toggle() {
 
     // Pause only the active level, never the Cocos director. The director must
     // keep running so the popup can animate, accept input and close normally.
-    if (auto play = PlayLayer::get(); play && !play->m_isPaused &&
+    if (auto play = getFrameBufferPlayLayer(); play && !play->m_isPaused &&
         !play->m_hasCompletedLevel)
     {
         play->pauseGame(false);
