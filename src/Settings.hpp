@@ -9,6 +9,7 @@ namespace pib {
         bool enabled = true;
         bool bufferReleases = true;
         bool showStatus = true;
+        bool showMobileControls = true;
         bool logSaves = true;
         int jumpHorizon = 120;
         int holdHorizon = 40;
@@ -26,6 +27,7 @@ namespace pib {
     void toggleBufferReleases();
     void toggleLogging();
     void toggleStatus();
+    void toggleMobileControls();
     void toggleSelfCheck();
     void initSettings(std::function<void()> onChanged);
 }
