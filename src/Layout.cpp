@@ -11,6 +11,9 @@
 #define PIB_EXPECT_OFFSET(type, member, offset) \
     static_assert(offsetof(type, member) == (offset), #type "::" #member " is not at " #offset)
 
+#if defined(GEODE_IS_WINDOWS)
+// These offsets describe the Windows 2.2091 executable only. Android 2.2081
+// is compiled against its matching platform-specific Geode bindings.
 PIB_EXPECT_OFFSET(PlayerObject, m_collisionLogTop, 0x5b0);
 PIB_EXPECT_OFFSET(PlayerObject, m_collisionLogRight, 0x5c8);
 PIB_EXPECT_OFFSET(PlayerObject, m_lastCollisionBottom, 0x5d0);
@@ -50,3 +53,5 @@ PIB_EXPECT_OFFSET(GJBaseGameLayer, m_clickBetweenSteps, 0x38f1);
 static_assert(offsetof(GJBaseGameLayer, m_gameState) + offsetof(GJGameState, m_isDualMode) == 0x422,
     "GJGameState::m_isDualMode is not at GJBaseGameLayer+0x422");
 PIB_EXPECT_OFFSET(LevelSettingsObject, m_twoPlayerMode, 0x154);
+
+#endif
