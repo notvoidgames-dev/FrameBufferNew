@@ -6,6 +6,7 @@
 
 #include <Geode/Geode.hpp>
 #include <Geode/cocos/label_nodes/CCLabelBMFont.h>
+#include <Geode/cocos/extensions/CCScale9Sprite/CCScale9Sprite.h>
 #include <Geode/cocos/layers_scenes_transitions_nodes/CCLayer.h>
 #include <Geode/loader/SettingV3.hpp>
 #include <Geode/loader/Loader.hpp>
@@ -128,8 +129,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
         Ref<PlayerObject> simPlayer;
         Ref<CCNode> statusContainer;
         Ref<cocos2d::CCLabelBMFont> status;
-        Ref<cocos2d::CCLayerColor> statusBackground;
-        Ref<cocos2d::CCLayerColor> statusAccent;
+        Ref<cocos2d::extension::CCScale9Sprite> statusBackground;
         PlayLayer* owner = nullptr;
 
         // Runs while GD destroys the level.
@@ -175,28 +175,20 @@ class $modify(PIBPlayLayer, PlayLayer) {
         this->addChild(statusRoot);
         m_fields->statusContainer = statusRoot;
 
-        auto background = cocos2d::CCLayerColor::create(
-            { 5, 9, 16, 235 }, 100.f, 28.f
-        );
+        auto background = cocos2d::extension::CCScale9Sprite::create("GJ_button_04.png");
         background->setAnchorPoint({ 1.f, 1.f });
         background->setPosition({ 0.f, 0.f });
+        background->setColor({ 105, 210, 245 });
+        background->setOpacity(225);
         background->setZOrder(0);
         statusRoot->addChild(background);
         m_fields->statusBackground = background;
 
-        auto accent = cocos2d::CCLayerColor::create(
-            { 70, 205, 255, 245 }, 2.5f, 20.f
-        );
-        accent->setAnchorPoint({ 0.f, 1.f });
-        accent->setZOrder(1);
-        background->addChild(accent);
-        m_fields->statusAccent = accent;
-
         auto label = cocos2d::CCLabelBMFont::create("", "chatFont.fnt");
-        label->setAnchorPoint({ 1.f, 1.f });
-        label->setScale(0.60f);
+        label->setAnchorPoint({ 0.5f, 0.5f });
+        label->setScale(0.58f);
+        label->setColor({ 12, 43, 65 });
         label->setOpacity(255);
-        label->setPosition({ -12.f, -6.f });
         label->setZOrder(2);
         statusRoot->addChild(label);
         m_fields->status = label;
@@ -215,33 +207,18 @@ class $modify(PIBPlayLayer, PlayLayer) {
         auto visible = settings().showStatus;
         auto container = m_fields->statusContainer.data();
         auto background = m_fields->statusBackground.data();
-        auto accent = m_fields->statusAccent.data();
-
         if (container) container->setVisible(visible);
-        label->setColor(enabled ? ccColor3B{ 125, 225, 255 } : ccColor3B{ 185, 190, 200 });
 
-        auto text = fmt::format("FB  {:.2f}f{}", settings().maxDelay / 4.0, enabled ? "" : "  OFF");
-        if (!lastSave.empty()) text += fmt::format("  {}", lastSave);
-        if (cbfTimingActive()) text += "  CBF";
+        auto text = fmt::format("FB: {:.2f} FRAMES{}", settings().maxDelay / 4.0, enabled ? "" : "  OFF");
         label->setString(text.c_str());
 
-        // Both the label and panel are children of the same container and use
-        // a top-right anchor, so the panel can grow leftward with the text
-        // without drifting away from it.
         if (background) {
             auto size = label->getContentSize();
             auto width = size.width * label->getScale() + 24.f;
-            auto height = size.height * label->getScale() + 12.f;
+            auto height = size.height * label->getScale() + 10.f;
             background->setContentSize({ width, height });
-        }
-        if (accent) {
-            accent->setColor(enabled ? ccColor3B{ 70, 205, 255 } : ccColor3B{ 145, 150, 160 });
-            if (background) {
-                auto badgeWidth = background->getContentSize().width;
-                auto badgeHeight = background->getContentSize().height;
-                accent->setContentSize({ 2.5f, badgeHeight - 8.f });
-                accent->setPosition({ -badgeWidth + 5.f, -4.f });
-            }
+            label->setPosition({ -width / 2.f, -height / 2.f });
+            background->setColor(enabled ? ccColor3B{ 105, 210, 245 } : ccColor3B{ 155, 165, 175 });
         }
     }
 
@@ -312,6 +289,10 @@ class $modify(PIBPlayLayer, PlayLayer) {
         PlayLayer::onQuit();
     }
 };
+
+PlayLayer* getFrameBufferPlayLayer() {
+    return g_playLayer;
+}
 
 namespace {
     void refreshStatus() {
