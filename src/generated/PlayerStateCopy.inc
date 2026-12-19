@@ -1,5 +1,11 @@
 // SDK-tolerant player-state copy list. Missing fields are skipped at compile time.
 // Included inside a generic lambda with `T* dst` and `T* src` in scope.
+// These five members exist in the older 2.2081 bindings only.
+if constexpr (requires(T& destination, T& source) { destination.m_ringRelatedSet = source.m_ringRelatedSet; }) { dst->m_ringRelatedSet = src->m_ringRelatedSet; }
+if constexpr (requires(T& destination, T& source) { destination.m_stateNoStickX = source.m_stateNoStickX; }) { dst->m_stateNoStickX = src->m_stateNoStickX; }
+if constexpr (requires(T& destination, T& source) { destination.m_stateNoStickY = source.m_stateNoStickY; }) { dst->m_stateNoStickY = src->m_stateNoStickY; }
+if constexpr (requires(T& destination, T& source) { destination.m_stateUnk2 = source.m_stateUnk2; }) { dst->m_stateUnk2 = src->m_stateUnk2; }
+if constexpr (requires(T& destination, T& source) { destination.m_jumpPadRelated = source.m_jumpPadRelated; }) { dst->m_jumpPadRelated = src->m_jumpPadRelated; }
 if constexpr (requires(T& destination, T& source) { destination.m_wasTeleported = source.m_wasTeleported; }) { dst->m_wasTeleported = src->m_wasTeleported; }
 if constexpr (requires(T& destination, T& source) { destination.m_fixGravityBug = source.m_fixGravityBug; }) { dst->m_fixGravityBug = src->m_fixGravityBug; }
 if constexpr (requires(T& destination, T& source) { destination.m_reverseSync = source.m_reverseSync; }) { dst->m_reverseSync = src->m_reverseSync; }
