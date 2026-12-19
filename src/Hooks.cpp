@@ -6,7 +6,6 @@
 
 #include <Geode/Geode.hpp>
 #include <Geode/cocos/label_nodes/CCLabelBMFont.h>
-#include <Geode/cocos/extensions/CCScale9Sprite/CCScale9Sprite.h>
 #include <Geode/cocos/layers_scenes_transitions_nodes/CCLayer.h>
 #include <Geode/loader/SettingV3.hpp>
 #include <Geode/loader/Loader.hpp>
@@ -129,7 +128,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
         Ref<PlayerObject> simPlayer;
         Ref<CCNode> statusContainer;
         Ref<cocos2d::CCLabelBMFont> status;
-        Ref<cocos2d::extension::CCScale9Sprite> statusBackground;
+        Ref<CCSprite> statusBackground;
         PlayLayer* owner = nullptr;
 
         // Runs while GD destroys the level.
@@ -175,7 +174,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
         this->addChild(statusRoot);
         m_fields->statusContainer = statusRoot;
 
-        auto background = cocos2d::extension::CCScale9Sprite::create("GJ_button_04.png");
+        auto background = CCSprite::create("GJ_button_04.png");
         background->setAnchorPoint({ 1.f, 1.f });
         background->setPosition({ 0.f, 0.f });
         background->setColor({ 105, 210, 245 });
@@ -216,7 +215,9 @@ class $modify(PIBPlayLayer, PlayLayer) {
             auto size = label->getContentSize();
             auto width = size.width * label->getScale() + 24.f;
             auto height = size.height * label->getScale() + 10.f;
-            background->setContentSize({ width, height });
+            auto spriteSize = background->getContentSize();
+            background->setScaleX(width / spriteSize.width);
+            background->setScaleY(height / spriteSize.height);
             label->setPosition({ -width / 2.f, -height / 2.f });
             background->setColor(enabled ? ccColor3B{ 105, 210, 245 } : ccColor3B{ 155, 165, 175 });
         }
@@ -289,10 +290,6 @@ class $modify(PIBPlayLayer, PlayLayer) {
         PlayLayer::onQuit();
     }
 };
-
-PlayLayer* getFrameBufferPlayLayer() {
-    return g_playLayer;
-}
 
 namespace {
     void refreshStatus() {
@@ -633,4 +630,9 @@ $on_game(Loaded) {
         refreshStatus();
         return true;
     });
+}
+
+// Public accessor used by the settings popup in another translation unit.
+PlayLayer* getFrameBufferPlayLayer() {
+    return g_playLayer;
 }
