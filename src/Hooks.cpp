@@ -168,12 +168,12 @@ class $modify(PIBPlayLayer, PlayLayer) {
         // Keep the status in its own top-right HUD container. This avoids
         // Geometry Dash's FPS/attempt text and keeps the background aligned
         // with the label instead of positioning two independent PlayLayer nodes.
-        auto container = CCNode::create();
-        container->setAnchorPoint({ 1.f, 1.f });
-        container->setPosition({ winSize.width - 12.f, winSize.height - 12.f });
-        container->setZOrder(100000);
-        this->addChild(container);
-        m_fields->statusContainer = container;
+        auto statusRoot = CCNode::create();
+        statusRoot->setAnchorPoint({ 1.f, 1.f });
+        statusRoot->setPosition({ winSize.width - 12.f, winSize.height - 12.f });
+        statusRoot->setZOrder(100000);
+        this->addChild(statusRoot);
+        m_fields->statusContainer = statusRoot;
 
         auto background = cocos2d::CCLayerColor::create(
             { 5, 9, 16, 235 }, 100.f, 28.f
@@ -181,7 +181,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
         background->setAnchorPoint({ 1.f, 1.f });
         background->setPosition({ 0.f, 0.f });
         background->setZOrder(0);
-        container->addChild(background);
+        statusRoot->addChild(background);
         m_fields->statusBackground = background;
 
         auto accent = cocos2d::CCLayerColor::create(
@@ -198,7 +198,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
         label->setOpacity(255);
         label->setPosition({ -12.f, -6.f });
         label->setZOrder(2);
-        container->addChild(label);
+        statusRoot->addChild(label);
         m_fields->status = label;
         this->refreshStatus();
         return true;
