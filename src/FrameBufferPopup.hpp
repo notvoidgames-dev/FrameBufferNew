@@ -19,6 +19,8 @@ protected:
     cocos2d::CCLabelBMFont* m_loggingState = nullptr;
     cocos2d::CCLabelBMFont* m_hudState = nullptr;
     cocos2d::CCLabelBMFont* m_selfCheckState = nullptr;
+    cocos2d::CCLabelBMFont* m_mobileControlsState = nullptr;
+    float m_uiScale = 1.f;
 
     ~FrameBufferPopup() override;
     bool init() override;
