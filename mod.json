@@ -3,7 +3,7 @@
   "gd": { "win": "2.2091" },
   "id": "local.framebuffer",
   "name": "FrameBuffer",
-  "version": "1.1.7",
+  "version": "1.1.8",
   "developer": "NotVoidGames & ChatGPT (predictive engine adapted from ZakME)",
   "description": "Collision-aware input buffering for Geometry Dash 2.2091.",
   "tags": ["gameplay", "utility"],
