@@ -113,22 +113,22 @@ void FrameBufferPopup::onClose(CCObject* sender) {
 }
 
 bool FrameBufferPopup::init() {
-    if (!Popup::init(460.f, 400.f)) return false;
+    if (!Popup::init(440.f, 360.f)) return false;
 
-    setTitle("FrameBuffer Settings", "goldFont.fnt", 0.68f);
+    setTitle("FrameBuffer Settings", "goldFont.fnt", 0.56f);
 
     auto note = cocos2d::CCLabelBMFont::create(
         "F1 closes this menu  |  Shift/Ctrl: buffer  |  F7: toggle  |  F8: reset",
         "chatFont.fnt"
     );
-    note->setScale(0.42f);
+    note->setScale(0.34f);
     note->setColor({ 190, 215, 230 });
-    note->setPosition({ 230.f, 352.f });
+    note->setPosition({ 220.f, 320.f });
     m_mainLayer->addChild(note);
 
     auto compatibility = cocos2d::CCLabelBMFont::create("", "chatFont.fnt");
-    compatibility->setScale(0.42f);
-    compatibility->setPosition({ 230.f, 332.f });
+    compatibility->setScale(0.34f);
+    compatibility->setPosition({ 220.f, 300.f });
     compatibility->setColor({ 170, 210, 190 });
     bool cbfLoaded = Loader::get()->getLoadedMod("syzzi.click_between_frames") != nullptr;
     compatibility->setString(cbfLoaded
@@ -136,46 +136,46 @@ bool FrameBufferPopup::init() {
         : "CBF optional - standalone input buffering ready");
     m_mainLayer->addChild(compatibility);
 
-    m_bufferValue = makeMenuLabel(m_mainLayer, 230.f, 307.f, 0.48f);
-    m_maximumValue = makeMenuLabel(m_mainLayer, 230.f, 272.f, 0.48f);
-    m_jumpValue = makeMenuLabel(m_mainLayer, 230.f, 237.f, 0.48f);
-    m_holdValue = makeMenuLabel(m_mainLayer, 230.f, 202.f, 0.48f);
+    m_bufferValue = makeMenuLabel(m_mainLayer, 220.f, 266.f, 0.34f);
+    m_maximumValue = makeMenuLabel(m_mainLayer, 220.f, 234.f, 0.34f);
+    m_jumpValue = makeMenuLabel(m_mainLayer, 220.f, 202.f, 0.34f);
+    m_holdValue = makeMenuLabel(m_mainLayer, 220.f, 170.f, 0.34f);
 
     // Three compact behavior toggles across the first row, then display/debug options below.
-    m_bufferState = makeMenuLabel(m_mainLayer, 80.f, 112.f, 0.34f);
-    m_releaseState = makeMenuLabel(m_mainLayer, 230.f, 112.f, 0.34f);
-    m_loggingState = makeMenuLabel(m_mainLayer, 380.f, 112.f, 0.34f);
-    m_hudState = makeMenuLabel(m_mainLayer, 120.f, 54.f, 0.42f);
-    m_selfCheckState = makeMenuLabel(m_mainLayer, 340.f, 54.f, 0.42f);
+    m_bufferState = makeMenuLabel(m_mainLayer, 75.f, 91.f, 0.27f);
+    m_releaseState = makeMenuLabel(m_mainLayer, 220.f, 91.f, 0.27f);
+    m_loggingState = makeMenuLabel(m_mainLayer, 365.f, 91.f, 0.27f);
+    m_hudState = makeMenuLabel(m_mainLayer, 130.f, 36.f, 0.30f);
+    m_selfCheckState = makeMenuLabel(m_mainLayer, 310.f, 36.f, 0.30f);
 
     auto menu = CCMenu::create();
-    menu->setContentSize({ 460.f, 400.f });
+    menu->setContentSize({ 440.f, 360.f });
     menu->ignoreAnchorPointForPosition(false);
-    menu->setPosition({ 230.f, 200.f });
+    menu->setPosition({ 220.f, 180.f });
     m_mainLayer->addChild(menu);
 
-    addActionButton(menu, "-1", BUFFER_DOWN, { 90.f, 286.f });
-    addActionButton(menu, "+1", BUFFER_UP, { 370.f, 286.f });
-    addActionButton(menu, "-4", MAXIMUM_DOWN, { 90.f, 251.f });
-    addActionButton(menu, "+4", MAXIMUM_UP, { 370.f, 251.f });
-    addActionButton(menu, "-4", JUMP_DOWN, { 90.f, 216.f });
-    addActionButton(menu, "+4", JUMP_UP, { 370.f, 216.f });
-    addActionButton(menu, "-4", HOLD_DOWN, { 90.f, 181.f });
-    addActionButton(menu, "+4", HOLD_UP, { 370.f, 181.f });
+    addActionButton(menu, "-1", BUFFER_DOWN, { 70.f, 266.f });
+    addActionButton(menu, "+1", BUFFER_UP, { 370.f, 266.f });
+    addActionButton(menu, "-4", MAXIMUM_DOWN, { 70.f, 234.f });
+    addActionButton(menu, "+4", MAXIMUM_UP, { 370.f, 234.f });
+    addActionButton(menu, "-4", JUMP_DOWN, { 70.f, 202.f });
+    addActionButton(menu, "+4", JUMP_UP, { 370.f, 202.f });
+    addActionButton(menu, "-4", HOLD_DOWN, { 70.f, 170.f });
+    addActionButton(menu, "+4", HOLD_UP, { 370.f, 170.f });
 
-    addActionButton(menu, "Reset 40", RESET_BUFFER, { 230.f, 150.f });
-    addActionButton(menu, "Toggle", TOGGLE_BUFFER, { 80.f, 86.f });
-    addActionButton(menu, "Toggle", TOGGLE_RELEASES, { 230.f, 86.f });
-    addActionButton(menu, "Toggle", TOGGLE_LOGGING, { 380.f, 86.f });
-    addActionButton(menu, "Toggle", TOGGLE_HUD, { 120.f, 28.f });
-    addActionButton(menu, "Toggle", TOGGLE_SELF_CHECK, { 340.f, 28.f });
+    addActionButton(menu, "Reset 40", RESET_BUFFER, { 220.f, 130.f });
+    addActionButton(menu, "Toggle", TOGGLE_BUFFER, { 75.f, 66.f });
+    addActionButton(menu, "Toggle", TOGGLE_RELEASES, { 220.f, 66.f });
+    addActionButton(menu, "Toggle", TOGGLE_LOGGING, { 365.f, 66.f });
+    addActionButton(menu, "Toggle", TOGGLE_HUD, { 130.f, 12.f });
+    addActionButton(menu, "Toggle", TOGGLE_SELF_CHECK, { 310.f, 12.f });
 
     refreshValues();
     return true;
 }
 
 void FrameBufferPopup::addActionButton(CCMenu* menu, char const* text, int tag, CCPoint position) {
-    auto sprite = ButtonSprite::create(text, "goldFont.fnt", "GJ_button_04.png", 0.68f);
+    auto sprite = ButtonSprite::create(text, "goldFont.fnt", "GJ_button_04.png", 0.50f);
     auto item = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(FrameBufferPopup::onAction));
     item->setTag(tag);
     item->setPosition(position);
