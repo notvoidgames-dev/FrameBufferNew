@@ -151,7 +151,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
         g_inputThisTick = false;
     }
 
-#if defined(GEODE_IS_ANDROID)
+#if defined(ANDROID)
     bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
         resetForInit();
         if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
@@ -234,7 +234,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
     }
 
     void refreshMobileControls() {
-#if defined(GEODE_IS_ANDROID)
+#if defined(ANDROID)
         auto visible = settings().showMobileControls;
         auto menu = m_fields->mobileMenu.data();
 
@@ -570,7 +570,7 @@ class $modify(PIBGameLayer, GJBaseGameLayer) {
         GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
     }
 
-#if defined(GEODE_IS_ANDROID)
+#if defined(ANDROID)
     void collisionCheckObjects(PlayerObject* player, gd::vector<GameObject*>* objects, int count, float dt) {
         auto& sim = Simulator::get();
         if (!sim.isSimPlayer(player) || !objects) {
@@ -651,7 +651,7 @@ class $modify(PIBGameObject, GameObject) {
 };
 
 class $modify(PIBEffectGameObject, EffectGameObject) {
-#if defined(GEODE_IS_ANDROID)
+#if defined(ANDROID)
     void triggerObject(GJBaseGameLayer* layer, int uniqueID, gd::vector<int> const* remapKeys) {
         if (Simulator::get().active()) return;
         EffectGameObject::triggerObject(layer, uniqueID, remapKeys);
@@ -665,7 +665,7 @@ class $modify(PIBEffectGameObject, EffectGameObject) {
 };
 
 namespace {
-#if defined(GEODE_IS_WINDOWS)
+#if defined(_WIN32)
     // This address is specific to the Windows 2.2091 executable. Never reuse
     // it for Android, where the executable and target GD version are different.
     constexpr uintptr_t kGameEventTriggered = 0x33ac80;
@@ -681,14 +681,14 @@ namespace {
 $on_mod(Loaded) {
     initSettings([] { refreshStatus(); });
 
-#if defined(GEODE_IS_WINDOWS)
+#if defined(_WIN32)
     auto hooked = Mod::get()->hook(
         reinterpret_cast<void*>(base::get() + kGameEventTriggered),
         &gameEventTriggeredHook,
         "GJBaseGameLayer::gameEventTriggered"
     );
     if (!hooked) log::error("Failed to hook gameEventTriggered: {}", hooked.unwrapErr());
-#elif defined(GEODE_IS_ANDROID)
+#elif defined(ANDROID)
     // Do not install the Windows 2.2091 absolute address on Android 2.2081.
     // Simulation-side effect suppression is separately handled by the
     // EffectGameObject hook; validate this Android path in-game before release.
