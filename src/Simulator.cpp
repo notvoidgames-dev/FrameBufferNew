@@ -100,8 +100,13 @@ namespace pib {
         // Gamemode, gravity, size, speed, position and y-velocity, applied the
         // way GD does it for dual spawns (no effects).
         dst->copyAttributes(src);
-        // Everything else the physics reads.
+        // Copy every state field exposed by this Geometry Dash SDK.
+        // The 2.2081 and 2.2091 bindings differ, so the include checks each
+        // member at compile time instead of requiring one exact field layout.
+        auto copyPlayerFields = []<typename T>(T* dst, T* src) {
 #include "generated/PlayerStateCopy.inc"
+        };
+        copyPlayerFields(dst, src);
         // Some player states can have no touching-rings array. Never
         // dereference the destination until both arrays are confirmed.
         if (dst->m_touchingRings) {
@@ -126,8 +131,17 @@ namespace pib {
         p->m_collisionLogBottom->removeAllObjects();
         p->m_collisionLogLeft->removeAllObjects();
         p->m_collisionLogRight->removeAllObjects();
-        p->m_prevCollisionBottom = p->m_lastCollisionBottom;
-        p->m_prevCollisionTop = p->m_lastCollisionTop;
+        // Older bindings do not expose the previous-collision members.
+        // Preserve them on versions where they exist.
+        auto preservePreviousCollision = []<typename T>(T* player) {
+            if constexpr (requires(T& value) { value.m_prevCollisionBottom = value.m_lastCollisionBottom; }) {
+                player->m_prevCollisionBottom = player->m_lastCollisionBottom;
+            }
+            if constexpr (requires(T& value) { value.m_prevCollisionTop = value.m_lastCollisionTop; }) {
+                player->m_prevCollisionTop = player->m_lastCollisionTop;
+            }
+        };
+        preservePreviousCollision(p);
         p->m_lastCollisionBottom = -1;
         p->m_lastCollisionTop = -1;
         p->m_lastCollisionLeft = -1;
