@@ -17,9 +17,11 @@ jobs:
           - platform: Windows
             target: Win64
             runner: windows-latest
+            geode-version: "6.1.0"
           - platform: Android-ARM64
             target: Android64
             runner: ubuntu-latest
+            geode-version: "5.11.2"
 
     name: Build FrameBuffer (${{ matrix.platform }})
     runs-on: ${{ matrix.runner }}
@@ -28,11 +30,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Stamp version into mod name
+      - name: Stamp platform SDK and version into mod metadata
         id: modmeta
         shell: pwsh
+        env:
+          FB_GEODE_VERSION: ${{ matrix.geode-version }}
         run: |
           $meta = Get-Content mod.json -Raw | ConvertFrom-Json
+          $meta.geode = $env:FB_GEODE_VERSION
           $meta.name = "FrameBuffer v$($meta.version)"
           $meta | ConvertTo-Json -Depth 100 | Set-Content -Path mod.json -Encoding utf8NoBOM
           "version=$($meta.version)" >> $env:GITHUB_OUTPUT
@@ -42,7 +47,7 @@ jobs:
         id: build
         with:
           target: ${{ matrix.target }}
-          sdk: latest
+          sdk: given
           ccache-variant: ""
 
       - name: Upload mod artifact
