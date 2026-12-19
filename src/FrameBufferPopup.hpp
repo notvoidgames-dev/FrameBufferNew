@@ -3,6 +3,10 @@
 #include <Geode/ui/Popup.hpp>
 
 namespace cocos2d { class CCLabelBMFont; }
+class PlayLayer;
+
+// Uses the safely tracked 2.2091 PlayLayer pointer; PlayLayer::get() is unsafe here.
+PlayLayer* getFrameBufferPlayLayer();
 
 class FrameBufferPopup : public geode::Popup {
 protected:
