@@ -20,6 +20,7 @@ namespace {
         g_settings.enabled = mod->getSettingValue<bool>("buffer-enabled");
         g_settings.bufferReleases = mod->getSettingValue<bool>("buffer-releases");
         g_settings.showStatus = mod->getSettingValue<bool>("show-status");
+        g_settings.showMobileControls = mod->getSettingValue<bool>("show-mobile-controls");
         g_settings.logSaves = mod->getSettingValue<bool>("log-saves");
         g_settings.jumpHorizon = static_cast<int>(mod->getSettingValue<int64_t>("jump-horizon"));
         g_settings.holdHorizon = static_cast<int>(mod->getSettingValue<int64_t>("hold-horizon"));
@@ -102,6 +103,12 @@ void toggleStatus() {
 void toggleSelfCheck() {
     auto mod = Mod::get();
     mod->setSettingValue<bool>("self-check", !settings().selfCheck);
+    reload();
+    notifyChanged();
+}
+void toggleMobileControls() {
+    auto mod = Mod::get();
+    mod->setSettingValue<bool>("show-mobile-controls", !settings().showMobileControls);
     reload();
     notifyChanged();
 }
