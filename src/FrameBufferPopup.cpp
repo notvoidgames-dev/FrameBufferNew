@@ -10,6 +10,8 @@
 #include <Geode/binding/PauseLayer.hpp>
 #include <Geode/loader/Loader.hpp>
 
+#include <algorithm>
+
 using namespace geode::prelude;
 using namespace pib;
 
@@ -54,11 +56,12 @@ namespace {
     constexpr int TOGGLE_SELF_CHECK = 12;
     constexpr int RESET_BUFFER = 13;
     constexpr int TOGGLE_LOGGING = 14;
+    constexpr int TOGGLE_MOBILE_CONTROLS = 15;
 
-    cocos2d::CCLabelBMFont* makeMenuLabel(CCNode* parent, float x, float y, float scale) {
+    cocos2d::CCLabelBMFont* makeMenuLabel(CCNode* parent, float x, float y, float scale, float uiScale) {
         auto label = cocos2d::CCLabelBMFont::create("", "bigFont.fnt");
-        label->setScale(scale);
-        label->setPosition({ x, y });
+        label->setScale(scale * uiScale);
+        label->setPosition({ x * uiScale, y * uiScale });
         parent->addChild(label);
         return label;
     }
@@ -113,45 +116,53 @@ void FrameBufferPopup::onClose(CCObject* sender) {
 }
 
 bool FrameBufferPopup::init() {
-    if (!Popup::init(440.f, 360.f)) return false;
+    // Compact by default, with additional scaling for narrow landscape screens.
+    auto winSize = CCDirector::get()->getWinSize();
+    m_uiScale = std::min({
+        0.84f,
+        (winSize.width - 40.f) / 440.f,
+        (winSize.height - 40.f) / 360.f
+    });
+    m_uiScale = std::max(0.55f, m_uiScale);
+    if (!Popup::init(440.f * m_uiScale, 360.f * m_uiScale)) return false;
 
-    setTitle("FrameBuffer Settings", "goldFont.fnt", 0.56f);
+    setTitle("FrameBuffer Settings", "goldFont.fnt", 0.54f * m_uiScale);
 
     auto note = cocos2d::CCLabelBMFont::create(
-        "F1 closes this menu  |  Shift/Ctrl: buffer  |  F7: toggle  |  F8: reset",
+        "Touch: on-screen controls  |  PC: Shift/Ctrl, F7, F8",
         "chatFont.fnt"
     );
-    note->setScale(0.34f);
+    note->setScale(0.33f * m_uiScale);
     note->setColor({ 190, 215, 230 });
-    note->setPosition({ 220.f, 320.f });
+    note->setPosition({ 220.f * m_uiScale, 320.f * m_uiScale });
     m_mainLayer->addChild(note);
 
     auto compatibility = cocos2d::CCLabelBMFont::create("", "chatFont.fnt");
-    compatibility->setScale(0.34f);
-    compatibility->setPosition({ 220.f, 300.f });
+    compatibility->setScale(0.32f * m_uiScale);
+    compatibility->setPosition({ 220.f * m_uiScale, 300.f * m_uiScale });
     compatibility->setColor({ 170, 210, 190 });
     bool cbfLoaded = Loader::get()->getLoadedMod("syzzi.click_between_frames") != nullptr;
     compatibility->setString(cbfLoaded
-        ? "CBF detected - automatic compatibility enabled"
-        : "CBF optional - standalone input buffering ready");
+        ? "Click Between Frames detected"
+        : "Standalone input buffering");
     m_mainLayer->addChild(compatibility);
 
-    m_bufferValue = makeMenuLabel(m_mainLayer, 220.f, 266.f, 0.34f);
-    m_maximumValue = makeMenuLabel(m_mainLayer, 220.f, 234.f, 0.34f);
-    m_jumpValue = makeMenuLabel(m_mainLayer, 220.f, 202.f, 0.34f);
-    m_holdValue = makeMenuLabel(m_mainLayer, 220.f, 170.f, 0.34f);
+    m_bufferValue = makeMenuLabel(m_mainLayer, 220.f, 266.f, 0.34f, m_uiScale);
+    m_maximumValue = makeMenuLabel(m_mainLayer, 220.f, 234.f, 0.34f, m_uiScale);
+    m_jumpValue = makeMenuLabel(m_mainLayer, 220.f, 202.f, 0.34f, m_uiScale);
+    m_holdValue = makeMenuLabel(m_mainLayer, 220.f, 170.f, 0.34f, m_uiScale);
 
-    // Three compact behavior toggles across the first row, then display/debug options below.
-    m_bufferState = makeMenuLabel(m_mainLayer, 75.f, 91.f, 0.27f);
-    m_releaseState = makeMenuLabel(m_mainLayer, 220.f, 91.f, 0.27f);
-    m_loggingState = makeMenuLabel(m_mainLayer, 365.f, 91.f, 0.27f);
-    m_hudState = makeMenuLabel(m_mainLayer, 130.f, 36.f, 0.30f);
-    m_selfCheckState = makeMenuLabel(m_mainLayer, 310.f, 36.f, 0.30f);
+    m_bufferState = makeMenuLabel(m_mainLayer, 75.f, 91.f, 0.27f, m_uiScale);
+    m_releaseState = makeMenuLabel(m_mainLayer, 220.f, 91.f, 0.27f, m_uiScale);
+    m_loggingState = makeMenuLabel(m_mainLayer, 365.f, 91.f, 0.27f, m_uiScale);
+    m_hudState = makeMenuLabel(m_mainLayer, 75.f, 36.f, 0.27f, m_uiScale);
+    m_selfCheckState = makeMenuLabel(m_mainLayer, 220.f, 36.f, 0.27f, m_uiScale);
+    m_mobileControlsState = makeMenuLabel(m_mainLayer, 365.f, 36.f, 0.27f, m_uiScale);
 
     auto menu = CCMenu::create();
-    menu->setContentSize({ 440.f, 360.f });
+    menu->setContentSize({ 440.f * m_uiScale, 360.f * m_uiScale });
     menu->ignoreAnchorPointForPosition(false);
-    menu->setPosition({ 220.f, 180.f });
+    menu->setPosition({ 220.f * m_uiScale, 180.f * m_uiScale });
     m_mainLayer->addChild(menu);
 
     addActionButton(menu, "-1", BUFFER_DOWN, { 70.f, 266.f });
@@ -167,18 +178,19 @@ bool FrameBufferPopup::init() {
     addActionButton(menu, "Toggle", TOGGLE_BUFFER, { 75.f, 66.f });
     addActionButton(menu, "Toggle", TOGGLE_RELEASES, { 220.f, 66.f });
     addActionButton(menu, "Toggle", TOGGLE_LOGGING, { 365.f, 66.f });
-    addActionButton(menu, "Toggle", TOGGLE_HUD, { 130.f, 12.f });
-    addActionButton(menu, "Toggle", TOGGLE_SELF_CHECK, { 310.f, 12.f });
+    addActionButton(menu, "Toggle", TOGGLE_HUD, { 75.f, 12.f });
+    addActionButton(menu, "Toggle", TOGGLE_SELF_CHECK, { 220.f, 12.f });
+    addActionButton(menu, "Toggle", TOGGLE_MOBILE_CONTROLS, { 365.f, 12.f });
 
     refreshValues();
     return true;
 }
 
 void FrameBufferPopup::addActionButton(CCMenu* menu, char const* text, int tag, CCPoint position) {
-    auto sprite = ButtonSprite::create(text, "goldFont.fnt", "GJ_button_04.png", 0.50f);
+    auto sprite = ButtonSprite::create(text, "goldFont.fnt", "GJ_button_04.png", 0.50f * m_uiScale);
     auto item = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(FrameBufferPopup::onAction));
     item->setTag(tag);
-    item->setPosition(position);
+    item->setPosition({ position.x * m_uiScale, position.y * m_uiScale });
     menu->addChild(item);
 }
 
@@ -212,6 +224,9 @@ void FrameBufferPopup::refreshValues() {
     m_selfCheckState->setString(fmt::format(
         "Self-check: {}", cfg.selfCheck ? "ON" : "OFF"
     ).c_str());
+    m_mobileControlsState->setString(fmt::format(
+        "Mobile controls: {}", cfg.showMobileControls ? "ON" : "OFF"
+    ).c_str());
 }
 
 void FrameBufferPopup::onAction(CCObject* sender) {
@@ -231,6 +246,7 @@ void FrameBufferPopup::onAction(CCObject* sender) {
         case TOGGLE_HUD: toggleStatus(); break;
         case TOGGLE_SELF_CHECK: toggleSelfCheck(); break;
         case RESET_BUFFER: resetBuffer(); break;
+        case TOGGLE_MOBILE_CONTROLS: toggleMobileControls(); break;
         default: return;
     }
     refreshValues();
