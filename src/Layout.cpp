@@ -11,7 +11,7 @@
 #define PIB_EXPECT_OFFSET(type, member, offset) \
     static_assert(offsetof(type, member) == (offset), #type "::" #member " is not at " #offset)
 
-#if defined(GEODE_IS_WINDOWS)
+#if defined(_WIN32)
 // These offsets describe the Windows 2.2091 executable only. Android 2.2081
 // is compiled against its matching platform-specific Geode bindings.
 PIB_EXPECT_OFFSET(PlayerObject, m_collisionLogTop, 0x5b0);
