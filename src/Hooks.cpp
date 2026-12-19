@@ -174,19 +174,14 @@ class $modify(PIBPlayLayer, PlayLayer) {
         this->addChild(statusRoot);
         m_fields->statusContainer = statusRoot;
 
-        auto background = CCSprite::create("GJ_button_04.png");
-        background->setAnchorPoint({ 1.f, 1.f });
-        background->setPosition({ 0.f, 0.f });
-        background->setColor({ 105, 210, 245 });
-        background->setOpacity(225);
-        background->setZOrder(0);
-        statusRoot->addChild(background);
-        m_fields->statusBackground = background;
+        // Minimal text-only HUD: no button sprite or decorative frame.
+        m_fields->statusBackground = nullptr;
 
         auto label = cocos2d::CCLabelBMFont::create("", "chatFont.fnt");
-        label->setAnchorPoint({ 0.5f, 0.5f });
-        label->setScale(0.58f);
-        label->setColor({ 12, 43, 65 });
+        label->setAnchorPoint({ 1.f, 1.f });
+        label->setPosition({ 0.f, 0.f });
+        label->setScale(0.48f);
+        label->setColor({ 105, 210, 245 });
         label->setOpacity(255);
         label->setZOrder(2);
         statusRoot->addChild(label);
@@ -211,16 +206,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
         auto text = fmt::format("FB: {:.2f} FRAMES{}", settings().maxDelay / 4.0, enabled ? "" : "  OFF");
         label->setString(text.c_str());
 
-        if (background) {
-            auto size = label->getContentSize();
-            auto width = size.width * label->getScale() + 24.f;
-            auto height = size.height * label->getScale() + 10.f;
-            auto spriteSize = background->getContentSize();
-            background->setScaleX(width / spriteSize.width);
-            background->setScaleY(height / spriteSize.height);
-            label->setPosition({ -width / 2.f, -height / 2.f });
-            background->setColor(enabled ? ccColor3B{ 105, 210, 245 } : ccColor3B{ 155, 165, 175 });
-        }
+        label->setColor(enabled ? ccColor3B{ 105, 210, 245 } : ccColor3B{ 155, 165, 175 });
     }
 
     void clearSavedToast() {
