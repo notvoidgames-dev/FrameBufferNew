@@ -1,4 +1,3 @@
-
 name: Build FrameBuffer
 
 on:
@@ -7,13 +6,26 @@ on:
     branches:
       - main
       - actual-buffer
+      - mobile-android-2081-ui-update
 
 jobs:
   build:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows
+            target: Win64
+            runner: windows-latest
+          - platform: Android-ARM64
+            target: Android64
+            runner: ubuntu-latest
+
+    name: Build FrameBuffer (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
 
     steps:
-      - name: Download repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Stamp version into mod name
@@ -29,13 +41,13 @@ jobs:
         uses: geode-sdk/build-geode-mod@main
         id: build
         with:
-          target: Win64
+          target: ${{ matrix.target }}
           sdk: latest
           ccache-variant: ""
 
-      - name: Upload Windows mod
+      - name: Upload mod artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FrameBuffer-v${{ steps.modmeta.outputs.version }}-Windows
+          name: FrameBuffer-v${{ steps.modmeta.outputs.version }}-${{ matrix.platform }}
           path: ${{ steps.build.outputs.build-output }}/*.geode
           if-no-files-found: error
