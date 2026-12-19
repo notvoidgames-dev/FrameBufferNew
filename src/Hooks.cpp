@@ -126,6 +126,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
     struct Fields {
         Ref<CCLayer> simContainer;
         Ref<PlayerObject> simPlayer;
+        Ref<CCNode> statusContainer;
         Ref<cocos2d::CCLabelBMFont> status;
         Ref<cocos2d::CCLayerColor> statusBackground;
         Ref<cocos2d::CCLayerColor> statusAccent;
@@ -164,31 +165,40 @@ class $modify(PIBPlayLayer, PlayLayer) {
 
         auto winSize = CCDirector::get()->getWinSize();
 
-        // A compact dark badge keeps the live status readable over bright levels.
+        // Keep the status in its own top-right HUD container. This avoids
+        // Geometry Dash's FPS/attempt text and keeps the background aligned
+        // with the label instead of positioning two independent PlayLayer nodes.
+        auto container = CCNode::create();
+        container->setAnchorPoint({ 1.f, 1.f });
+        container->setPosition({ winSize.width - 12.f, winSize.height - 12.f });
+        container->setZOrder(100000);
+        this->addChild(container);
+        m_fields->statusContainer = container;
+
         auto background = cocos2d::CCLayerColor::create(
-            { 7, 12, 20, 190 }, 100.f, 26.f
+            { 5, 9, 16, 235 }, 100.f, 28.f
         );
-        background->setAnchorPoint({ 0.f, 1.f });
-        background->setPosition({ 8.f, winSize.height - 12.f });
-        background->setZOrder(998);
-        this->addChild(background);
+        background->setAnchorPoint({ 1.f, 1.f });
+        background->setPosition({ 0.f, 0.f });
+        background->setZOrder(0);
+        container->addChild(background);
         m_fields->statusBackground = background;
 
         auto accent = cocos2d::CCLayerColor::create(
-            { 70, 205, 255, 230 }, 2.5f, 18.f
+            { 70, 205, 255, 245 }, 2.5f, 20.f
         );
         accent->setAnchorPoint({ 0.f, 1.f });
-        accent->setPosition({ 5.f, -4.f });
+        accent->setZOrder(1);
         background->addChild(accent);
         m_fields->statusAccent = accent;
 
         auto label = cocos2d::CCLabelBMFont::create("", "chatFont.fnt");
-        label->setAnchorPoint({ 0.f, 1.f });
+        label->setAnchorPoint({ 1.f, 1.f });
         label->setScale(0.60f);
         label->setOpacity(255);
-        label->setPosition({ 18.f, winSize.height - 18.f });
-        label->setZOrder(1000);
-        this->addChild(label);
+        label->setPosition({ -12.f, -6.f });
+        label->setZOrder(2);
+        container->addChild(label);
         m_fields->status = label;
         this->refreshStatus();
         return true;
@@ -203,32 +213,34 @@ class $modify(PIBPlayLayer, PlayLayer) {
         if (!label) return;
         auto enabled = settings().enabled;
         auto visible = settings().showStatus;
+        auto container = m_fields->statusContainer.data();
         auto background = m_fields->statusBackground.data();
         auto accent = m_fields->statusAccent.data();
 
-        label->setVisible(visible);
-        label->setColor(enabled ? ccColor3B{ 125, 225, 255 } : ccColor3B{ 175, 180, 190 });
+        if (container) container->setVisible(visible);
+        label->setColor(enabled ? ccColor3B{ 125, 225, 255 } : ccColor3B{ 185, 190, 200 });
 
         auto text = fmt::format("FB  {:.2f}f{}", settings().maxDelay / 4.0, enabled ? "" : "  OFF");
         if (!lastSave.empty()) text += fmt::format("  {}", lastSave);
         if (cbfTimingActive()) text += "  CBF";
         label->setString(text.c_str());
 
+        // Both the label and panel are children of the same container and use
+        // a top-right anchor, so the panel can grow leftward with the text
+        // without drifting away from it.
         if (background) {
-            background->setVisible(visible);
             auto size = label->getContentSize();
-            auto scale = label->getScale();
-            auto width = size.width * scale + 20.f;
-            auto height = size.height * scale + 12.f;
+            auto width = size.width * label->getScale() + 24.f;
+            auto height = size.height * label->getScale() + 12.f;
             background->setContentSize({ width, height });
-            background->setPosition({ label->getPositionX() - 9.f, label->getPositionY() + 6.f });
         }
         if (accent) {
             accent->setColor(enabled ? ccColor3B{ 70, 205, 255 } : ccColor3B{ 145, 150, 160 });
             if (background) {
+                auto badgeWidth = background->getContentSize().width;
                 auto badgeHeight = background->getContentSize().height;
                 accent->setContentSize({ 2.5f, badgeHeight - 8.f });
-                accent->setPosition({ 5.f, badgeHeight - 4.f });
+                accent->setPosition({ -badgeWidth + 5.f, -4.f });
             }
         }
     }
