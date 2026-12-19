@@ -143,13 +143,29 @@ class $modify(PIBPlayLayer, PlayLayer) {
         }
     };
 
-    bool init(GJGameLevel* level, bool dontCreateObjects) {
+    void resetForInit() {
         inputQueue().reset();
         resetRhythm();
         lastSave.clear();
         g_check.pending = false;
         g_inputThisTick = false;
+    }
+
+#if defined(GEODE_IS_ANDROID)
+    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+        resetForInit();
+        if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+        return finishInit();
+    }
+#else
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
+        resetForInit();
         if (!PlayLayer::init(level, dontCreateObjects)) return false;
+        return finishInit();
+    }
+#endif
+
+    bool finishInit() {
         g_playLayer = this;
         m_fields->owner = this;
         enableCbfCompatibility();
@@ -554,6 +570,29 @@ class $modify(PIBGameLayer, GJBaseGameLayer) {
         GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
     }
 
+#if defined(GEODE_IS_ANDROID)
+    void collisionCheckObjects(PlayerObject* player, gd::vector<GameObject*>* objects, int count, float dt) {
+        auto& sim = Simulator::get();
+        if (!sim.isSimPlayer(player) || !objects) {
+            return GJBaseGameLayer::collisionCheckObjects(player, objects, count, dt);
+        }
+
+        // Android 2.2081 bindings use gd::vector; the simulator's filtering
+        // helper uses std::vector internally, so bridge between the two.
+        std::vector<GameObject*> standardObjects;
+        standardObjects.reserve(objects->size());
+        for (auto* object : *objects) standardObjects.push_back(object);
+
+        std::vector<GameObject*> filtered;
+        sim.filterObjects(player, standardObjects, count, filtered);
+
+        gd::vector<GameObject*> gameObjects;
+        for (auto* object : filtered) gameObjects.push_back(object);
+        GJBaseGameLayer::collisionCheckObjects(
+            player, &gameObjects, static_cast<int>(gameObjects.size()), dt
+        );
+    }
+#else
     void collisionCheckObjects(PlayerObject* player, std::vector<GameObject*>* objects, int count, float dt) {
         auto& sim = Simulator::get();
         if (!sim.isSimPlayer(player) || !objects) {
@@ -563,6 +602,7 @@ class $modify(PIBGameLayer, GJBaseGameLayer) {
         sim.filterObjects(player, *objects, count, filtered);
         GJBaseGameLayer::collisionCheckObjects(player, &filtered, static_cast<int>(filtered.size()), dt);
     }
+#endif
 
     void flipGravity(PlayerObject* player, bool flip, bool noEffects) {
         // The layer-level version also flashes the screen and plays effects.
@@ -611,10 +651,17 @@ class $modify(PIBGameObject, GameObject) {
 };
 
 class $modify(PIBEffectGameObject, EffectGameObject) {
+#if defined(GEODE_IS_ANDROID)
+    void triggerObject(GJBaseGameLayer* layer, int uniqueID, gd::vector<int> const* remapKeys) {
+        if (Simulator::get().active()) return;
+        EffectGameObject::triggerObject(layer, uniqueID, remapKeys);
+    }
+#else
     void triggerObject(GJBaseGameLayer* layer, int uniqueID, std::vector<int> const* remapKeys) {
         if (Simulator::get().active()) return;
         EffectGameObject::triggerObject(layer, uniqueID, remapKeys);
     }
+#endif
 };
 
 namespace {
