@@ -7,6 +7,8 @@
 #include <Geode/Geode.hpp>
 #include <Geode/cocos/label_nodes/CCLabelBMFont.h>
 #include <Geode/cocos/layers_scenes_transitions_nodes/CCLayer.h>
+#include <Geode/binding/ButtonSprite.hpp>
+#include <Geode/binding/CCMenuItemSpriteExtra.hpp>
 #include <Geode/loader/SettingV3.hpp>
 #include <Geode/loader/Loader.hpp>
 #include <Geode/loader/Mod.hpp>
@@ -127,6 +129,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
         Ref<CCLayer> simContainer;
         Ref<PlayerObject> simPlayer;
         Ref<CCNode> statusContainer;
+        Ref<CCMenu> mobileMenu;
         Ref<cocos2d::CCLabelBMFont> status;
         Ref<CCSprite> statusBackground;
         PlayLayer* owner = nullptr;
@@ -169,7 +172,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
         // with the label instead of positioning two independent PlayLayer nodes.
         auto statusRoot = CCNode::create();
         statusRoot->setAnchorPoint({ 1.f, 1.f });
-        statusRoot->setPosition({ winSize.width - 12.f, winSize.height - 12.f });
+        statusRoot->setPosition({ winSize.width - 18.f, winSize.height - 16.f });
         statusRoot->setZOrder(100000);
         this->addChild(statusRoot);
         m_fields->statusContainer = statusRoot;
@@ -180,7 +183,8 @@ class $modify(PIBPlayLayer, PlayLayer) {
         auto label = cocos2d::CCLabelBMFont::create("", "chatFont.fnt");
         label->setAnchorPoint({ 1.f, 1.f });
         label->setPosition({ 0.f, 0.f });
-        label->setScale(0.48f);
+        auto hudScale = std::clamp(winSize.width / 1280.f, 0.76f, 1.f);
+        label->setScale(0.48f * hudScale);
         label->setColor({ 105, 210, 245 });
         label->setOpacity(255);
         label->setZOrder(2);
@@ -194,6 +198,59 @@ class $modify(PIBPlayLayer, PlayLayer) {
         return m_fields->simPlayer;
     }
 
+    void mobileBufferDown(CCObject*) {
+        adjustBuffer(-1);
+        refreshStatus();
+    }
+
+    void mobileBufferUp(CCObject*) {
+        adjustBuffer(1);
+        refreshStatus();
+    }
+
+    void mobileToggleBuffer(CCObject*) {
+        toggleBuffer();
+        refreshStatus();
+    }
+
+    void mobileOpenMenu(CCObject*) {
+        FrameBufferPopup::toggle();
+    }
+
+    void refreshMobileControls() {
+#if defined(GEODE_IS_ANDROID)
+        auto visible = settings().showMobileControls;
+        auto menu = m_fields->mobileMenu.data();
+
+        if (visible && !menu) {
+            auto winSize = CCDirector::get()->getWinSize();
+            menu = CCMenu::create();
+            menu->setPosition({ winSize.width - 66.f, winSize.height - 148.f });
+            menu->setZOrder(100001);
+
+            auto addButton = [&](char const* text, auto selector, CCPoint position) {
+                auto sprite = ButtonSprite::create(text, "goldFont.fnt", "GJ_button_04.png", 0.82f);
+                auto item = CCMenuItemSpriteExtra::create(sprite, this, selector);
+                item->setPosition(position);
+                menu->addChild(item);
+            };
+
+            // Place the touch controls near the upper-right edge, away from
+            // the main gameplay tap area. MENU opens the regular settings.
+            addButton("-", menu_selector(PIBPlayLayer::mobileBufferDown), { 0.f, 42.f });
+            addButton("+", menu_selector(PIBPlayLayer::mobileBufferUp), { 0.f, 2.f });
+            addButton("ON/OFF", menu_selector(PIBPlayLayer::mobileToggleBuffer), { 0.f, -38.f });
+            addButton("MENU", menu_selector(PIBPlayLayer::mobileOpenMenu), { 0.f, -80.f });
+
+            this->addChild(menu);
+            m_fields->mobileMenu = menu;
+        }
+        else if (menu) {
+            menu->setVisible(visible);
+        }
+#endif
+    }
+
     void refreshStatus() {
         auto label = m_fields->status.data();
         if (!label) return;
@@ -202,6 +259,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
         auto container = m_fields->statusContainer.data();
         auto background = m_fields->statusBackground.data();
         if (container) container->setVisible(visible);
+        this->refreshMobileControls();
 
         auto text = fmt::format("FB: {:.2f} FRAMES{}", settings().maxDelay / 4.0, enabled ? "" : "  OFF");
         label->setString(text.c_str());
@@ -560,9 +618,9 @@ class $modify(PIBEffectGameObject, EffectGameObject) {
 };
 
 namespace {
-    // GJBaseGameLayer::gameEventTriggered drives Event triggers in levels. Its
-    // 2.2091 binding is a placeholder, so it is hooked by address (found by
-    // decompiling handleButton, which raises JumpPush/JumpRelease through it).
+#if defined(GEODE_IS_WINDOWS)
+    // This address is specific to the Windows 2.2091 executable. Never reuse
+    // it for Android, where the executable and target GD version are different.
     constexpr uintptr_t kGameEventTriggered = 0x33ac80;
     using GameEventFn = void (*)(GJBaseGameLayer*, int, int, int);
 
@@ -570,17 +628,25 @@ namespace {
         if (Simulator::get().active()) return;
         reinterpret_cast<GameEventFn>(base::get() + kGameEventTriggered)(self, event, material, playerID);
     }
+#endif
 }
 
 $on_mod(Loaded) {
     initSettings([] { refreshStatus(); });
 
+#if defined(GEODE_IS_WINDOWS)
     auto hooked = Mod::get()->hook(
         reinterpret_cast<void*>(base::get() + kGameEventTriggered),
         &gameEventTriggeredHook,
         "GJBaseGameLayer::gameEventTriggered"
     );
     if (!hooked) log::error("Failed to hook gameEventTriggered: {}", hooked.unwrapErr());
+#elif defined(GEODE_IS_ANDROID)
+    // Do not install the Windows 2.2091 absolute address on Android 2.2081.
+    // Simulation-side effect suppression is separately handled by the
+    // EffectGameObject hook; validate this Android path in-game before release.
+    log::info("[FrameBuffer] Android build: skipped Windows-only GameEvent address hook.");
+#endif
 
     log::info("Predictive Input Buffer loaded. Mode: {}", currentModeName());
 }
