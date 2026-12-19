@@ -6,6 +6,8 @@
 #include <Geode/cocos/label_nodes/CCLabelBMFont.h>
 #include <Geode/binding/ButtonSprite.hpp>
 #include <Geode/binding/CCMenuItemSpriteExtra.hpp>
+#include <Geode/binding/PlayLayer.hpp>
+#include <Geode/binding/PauseLayer.hpp>
 #include <Geode/loader/Loader.hpp>
 
 using namespace geode::prelude;
@@ -13,7 +15,31 @@ using namespace pib;
 
 namespace {
     FrameBufferPopup* g_openPopup = nullptr;
-    bool g_pausedDirectorForPopup = false;
+    bool g_pausedGameForPopup = false;
+
+    void resumeGamePausedByPopup() {
+        if (!g_pausedGameForPopup) return;
+        g_pausedGameForPopup = false;
+
+        // PauseLayer::onResume removes the native pause layer and resumes the
+        // exact gameplay pause created when this popup was opened. Queue it so
+        // the FrameBuffer popup can finish closing before the pause layer exits.
+        Ref<PlayLayer> pausedLayer = PlayLayer::get();
+        Loader::get()->queueInMainThread([pausedLayer] {
+            if (auto scene = CCScene::get()) {
+                if (auto pause = scene->getChildByType<PauseLayer>(0)) {
+                    pause->onResume(pause);
+                    return;
+                }
+            }
+
+            // Fallback for an unusual case where GD paused the PlayLayer but
+            // did not leave a PauseLayer in the scene.
+            if (pausedLayer && pausedLayer->m_isPaused) {
+                pausedLayer->resume();
+            }
+        });
+    }
 
     constexpr int BUFFER_DOWN = 1;
     constexpr int BUFFER_UP = 2;
@@ -42,13 +68,7 @@ namespace {
 FrameBufferPopup::~FrameBufferPopup() {
     if (g_openPopup == this) {
         g_openPopup = nullptr;
-        bool resumeDirector = g_pausedDirectorForPopup;
-        g_pausedDirectorForPopup = false;
-        if (resumeDirector) {
-            if (auto director = CCDirector::get(); director && director->isPaused()) {
-                director->resume();
-            }
-        }
+        resumeGamePausedByPopup();
     }
 }
 
@@ -74,33 +94,23 @@ void FrameBufferPopup::toggle() {
         return;
     }
 
-    auto director = CCDirector::get();
-    bool shouldPauseDirector = director && !director->isPaused();
+    // Pause only the active level, never the Cocos director. The director must
+    // keep running so the popup can animate, accept input and close normally.
+    if (auto play = PlayLayer::get(); play && !play->m_isPaused &&
+        !play->m_hasCompletedLevel)
+    {
+        play->pauseGame(false);
+        g_pausedGameForPopup = play->m_isPaused;
+    }
 
     g_openPopup = popup;
     popup->show();
-
-    // FLAlertLayer starts a short entrance animation. Set the finished scale
-    // before pausing so the menu is immediately visible and interactive.
-    if (shouldPauseDirector) {
-        popup->setScale(1.f);
-        director->pause();
-        g_pausedDirectorForPopup = true;
-    }
 }
 
 void FrameBufferPopup::onClose(CCObject* sender) {
     if (g_openPopup == this) g_openPopup = nullptr;
-
-    bool resumeDirector = g_pausedDirectorForPopup;
-    g_pausedDirectorForPopup = false;
     Popup::onClose(sender);
-
-    if (resumeDirector) {
-        if (auto director = CCDirector::get(); director && director->isPaused()) {
-            director->resume();
-        }
-    }
+    resumeGamePausedByPopup();
 }
 
 bool FrameBufferPopup::init() {
