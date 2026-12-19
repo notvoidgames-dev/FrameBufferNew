@@ -1,26 +1,115 @@
 {
   "geode": "6.1.0",
-  "gd": { "win": "2.2091" },
+  "gd": {
+    "win": "2.2091",
+    "android": "2.2081"
+  },
   "id": "local.framebuffer",
   "name": "FrameBuffer",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "developer": "NotVoidGames & ChatGPT (predictive engine adapted from ZakME)",
-  "description": "Collision-aware input buffering for Geometry Dash 2.2091.",
-  "tags": ["gameplay", "utility"],
+  "description": "Collision-aware input buffering with mobile touch controls.",
+  "tags": [
+    "gameplay",
+    "utility"
+  ],
   "settings": {
-    "open-menu": { "name": "Open FrameBuffer settings", "description": "Opens or closes the in-game settings menu.", "type": "keybind", "default": "F1", "category": "gameplay" },
-    "increase-buffer": { "name": "Increase buffer by 1 physics tick", "description": "Adds 1/240 second to the prediction window.", "type": "keybind", "default": "Shift", "category": "gameplay" },
-    "decrease-buffer": { "name": "Decrease buffer by 1 physics tick", "description": "Subtracts 1/240 second from the prediction window.", "type": "keybind", "default": "Control", "category": "gameplay" },
-    "toggle-buffer": { "name": "Toggle input buffer", "description": "Temporarily enables or disables predictive buffering.", "type": "keybind", "default": "F7", "category": "gameplay" },
-    "reset-buffer": { "name": "Reset buffer window", "description": "Resets the window to 40 ticks (10 frames).", "type": "keybind", "default": "F8", "category": "gameplay" },
-    "maximum-buffer-ticks": { "name": "Maximum buffer window (physics ticks)", "description": "Default 40 ticks (10 frames). Increase to up to 80 ticks (20 frames) for a custom range. Shift/Ctrl still adjust by one tick.", "type": "int", "default": 40, "min": 0, "max": 80 },
-    "buffer-enabled": { "name": "Input buffering enabled", "description": "Master on/off switch.", "type": "bool", "default": true },
-    "buffer-releases": { "name": "Buffer releases in Wave and Robot", "description": "Also preserves and predicts release edges while holding in Wave and Robot modes.", "type": "bool", "default": true },
-    "show-status": { "name": "Show live status", "description": "Shows a compact live buffer indicator with a dark background; delayed-input notices remain for 0.5 seconds.", "type": "bool", "default": true },
-    "log-saves": { "name": "Log delayed inputs", "description": "Logs each input that was actually delayed.", "type": "bool", "default": true },
-    "jump-horizon": { "name": "Click-mode prediction horizon", "description": "Maximum simulation ticks for Cube, Robot, Ball and Spider.", "type": "int", "default": 120, "min": 16, "max": 240 },
-    "hold-horizon": { "name": "Hold-mode prediction horizon", "description": "Maximum simulation ticks for Wave and UFO. Wave prediction follows a short alternating spam sequence using your learned press/release rhythm; UFO prediction includes a full tap/release cycle.", "type": "int", "default": 40, "min": 4, "max": 60 },
-    "self-check": { "name": "Prediction self-check (debug)", "description": "Compares selected predictions with subsequent real movement.", "type": "bool", "default": false }
+    "open-menu": {
+      "name": "Open FrameBuffer settings",
+      "description": "Opens or closes the in-game settings menu.",
+      "type": "keybind",
+      "default": "F1",
+      "category": "gameplay"
+    },
+    "increase-buffer": {
+      "name": "Increase buffer by 1 physics tick",
+      "description": "Adds 1/240 second to the prediction window.",
+      "type": "keybind",
+      "default": "Shift",
+      "category": "gameplay"
+    },
+    "decrease-buffer": {
+      "name": "Decrease buffer by 1 physics tick",
+      "description": "Subtracts 1/240 second from the prediction window.",
+      "type": "keybind",
+      "default": "Control",
+      "category": "gameplay"
+    },
+    "toggle-buffer": {
+      "name": "Toggle input buffer",
+      "description": "Temporarily enables or disables predictive buffering.",
+      "type": "keybind",
+      "default": "F7",
+      "category": "gameplay"
+    },
+    "reset-buffer": {
+      "name": "Reset buffer window",
+      "description": "Resets the window to 40 ticks (10 frames).",
+      "type": "keybind",
+      "default": "F8",
+      "category": "gameplay"
+    },
+    "maximum-buffer-ticks": {
+      "name": "Maximum buffer window (physics ticks)",
+      "description": "Default 40 ticks (10 frames). Increase to up to 80 ticks (20 frames) for a custom range. Shift/Ctrl still adjust by one tick.",
+      "type": "int",
+      "default": 40,
+      "min": 0,
+      "max": 80
+    },
+    "buffer-enabled": {
+      "name": "Input buffering enabled",
+      "description": "Master on/off switch.",
+      "type": "bool",
+      "default": true
+    },
+    "buffer-releases": {
+      "name": "Buffer releases in Wave and Robot",
+      "description": "Also preserves and predicts release edges while holding in Wave and Robot modes.",
+      "type": "bool",
+      "default": true
+    },
+    "show-status": {
+      "name": "Show live status",
+      "description": "Shows a compact live buffer indicator with a dark background; delayed-input notices remain for 0.5 seconds.",
+      "type": "bool",
+      "default": true
+    },
+    "log-saves": {
+      "name": "Log delayed inputs",
+      "description": "Logs each input that was actually delayed.",
+      "type": "bool",
+      "default": true
+    },
+    "jump-horizon": {
+      "name": "Click-mode prediction horizon",
+      "description": "Maximum simulation ticks for Cube, Robot, Ball and Spider.",
+      "type": "int",
+      "default": 120,
+      "min": 16,
+      "max": 240
+    },
+    "hold-horizon": {
+      "name": "Hold-mode prediction horizon",
+      "description": "Maximum simulation ticks for Wave and UFO. Wave prediction follows a short alternating spam sequence using your learned press/release rhythm; UFO prediction includes a full tap/release cycle.",
+      "type": "int",
+      "default": 40,
+      "min": 4,
+      "max": 60
+    },
+    "self-check": {
+      "name": "Prediction self-check (debug)",
+      "description": "Compares selected predictions with subsequent real movement.",
+      "type": "bool",
+      "default": false
+    },
+    "show-mobile-controls": {
+      "name": "Show mobile controls",
+      "description": "Shows touch buttons for buffer adjustment, toggle, and settings on Android.",
+      "type": "bool",
+      "default": true,
+      "category": "gameplay"
+    }
   },
   "dependencies": {}
 }
